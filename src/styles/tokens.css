@@ -1,0 +1,160 @@
+/* ───────────── Design tokens ─────────────
+   Fælles fundament for begge verdener og mentor-tilstanden.
+   Verdenerne skifter tema via [data-world] på <html>. */
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('../assets/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* spacing (4-px skala) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+
+  /* radius */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* typografi */
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-round: 'Nunito', 'Inter', system-ui, sans-serif;
+  --font-tech: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.875rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: 3.5rem;
+
+  /* touch */
+  --tap: 48px;
+  --tap-lg: 64px;
+
+  /* fast farvekode for tiere og enere (samme som Leonoras papirhæfte) */
+  --tens: #1f5fd1;
+  --tens-light: #cfe0ff;
+  --tens-dark: #133f8f;
+  --ones: #e8740c;
+  --ones-light: #ffe1c2;
+  --ones-dark: #9a4a00;
+
+  /* semantiske toner (bruges altid sammen med form/ikon/tekst) */
+  --tone-a: #1f5fd1;
+  --tone-b: #b4389b;
+  --tone-c: #0f7d70;
+  --tone-ok: #1d7f3e;
+
+  --focus: #ffbf1f;
+  --shadow-1: 0 1px 2px rgba(20, 16, 40, 0.08), 0 2px 8px rgba(20, 16, 40, 0.06);
+  --shadow-2: 0 4px 12px rgba(20, 16, 40, 0.12), 0 12px 32px rgba(20, 16, 40, 0.08);
+  --shadow-3: 0 12px 40px rgba(20, 16, 40, 0.2);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur: 280ms;
+
+  /* standard (mentor / neutral) */
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f5;
+  --ink: #161a24;
+  --ink-2: #4a5468;
+  --line: #d5d9e3;
+  --primary: #3651d4;
+  --primary-ink: #ffffff;
+  --primary-soft: #e4e9ff;
+  --accent: #0f7d70;
+  --good: #1d7f3e;
+  --good-soft: #e2f6e8;
+  --warn: #8a5a00;
+  --warn-soft: #fff2d6;
+  --hint: #7a4fd1;
+  --font-body: var(--font-ui);
+  --font-display: var(--font-ui);
+  --card-radius: var(--r-md);
+  --btn-radius: var(--r-md);
+}
+
+/* Leonora: varm, rund, legende */
+[data-world='smaa-tal'] {
+  --bg: #fff6e8;
+  --bg-2: #ffe9c9;
+  --surface: #ffffff;
+  --surface-2: #fff1dc;
+  --ink: #2b2340;
+  --ink-2: #5a4f73;
+  --line: #ecd9bd;
+  --primary: #2a8c4a;
+  --primary-ink: #ffffff;
+  --primary-soft: #dff3e4;
+  --accent: #d9468a;
+  --good: #1f7a3d;
+  --good-soft: #dcf5e3;
+  --warn-soft: #fff0d0;
+  --hint: #6c45c4;
+  --font-body: var(--font-round);
+  --font-display: var(--font-round);
+  --card-radius: var(--r-xl);
+  --btn-radius: var(--r-lg);
+  --tap: 64px;
+}
+
+/* Frederik: skarpere, mørkere, teknisk – men venlig */
+[data-world='brok-decimal'] {
+  --bg: #0c1424;
+  --bg-2: #111c31;
+  --surface: #15223a;
+  --surface-2: #1c2c4a;
+  --ink: #eaf0fb;
+  --ink-2: #a9b8d3;
+  --line: #2c3f63;
+  --primary: #4c8dff;
+  --primary-ink: #06101f;
+  --primary-soft: #1d3360;
+  --accent: #35d0bf;
+  --good: #3ddc97;
+  --good-soft: #123a2e;
+  --warn: #ffc95c;
+  --warn-soft: #3a2f14;
+  --hint: #b79bff;
+  --tone-a: #6aa5ff;
+  --tone-b: #ff7fc0;
+  --tone-c: #35d0bf;
+  --tone-ok: #3ddc97;
+  --tens: #5d97ff;
+  --tens-light: #1d3360;
+  --ones: #ff9a3d;
+  --ones-light: #3d2a14;
+  --font-body: var(--font-ui);
+  --font-display: var(--font-tech);
+  --card-radius: var(--r-md);
+  --btn-radius: var(--r-sm);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --focus: #ffd34d;
+}

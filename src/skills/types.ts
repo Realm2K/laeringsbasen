@@ -20,6 +20,8 @@ export interface Skill {
   maxLevel: number
   /** modul (Frederik: decimal/broek/bro) */
   module?: 'decimal' | 'broek' | 'bro' | 'leonora'
+  /** "Det lærte du i dag" – én sætning til barnet */
+  learned: string
   /** valgfri udfordring */
   challenge?: boolean
 }

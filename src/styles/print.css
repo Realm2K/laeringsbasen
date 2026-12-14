@@ -1,0 +1,56 @@
+/* ───────────── Print (A4) ───────────── */
+.print-root { margin-top: var(--s4); }
+.sheet { background: #fff; color: #111; width: 100%; max-width: 210mm; margin: 0 auto var(--s5); padding: 12mm; box-shadow: var(--shadow-2); border-radius: 4px; font-family: var(--font-ui); --ink: #111; --ink-2: #444; --line: #bbb; --surface: #fff; --surface-2: #f2f2f2; }
+.sheet-head { display: flex; justify-content: space-between; gap: 8mm; border-bottom: 2px solid #111; padding-bottom: 4mm; margin-bottom: 6mm; align-items: flex-end; }
+.sheet-title { font-size: 20pt; margin: 0; color: #111; }
+.sheet-sub { margin: 0; color: #444; font-size: 10pt; }
+.sheet-meta { display: flex; flex-direction: column; gap: 2mm; font-size: 11pt; white-space: nowrap; }
+.sheet-tasks { list-style: none; counter-reset: t; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.sheet-task { counter-increment: t; break-inside: avoid; page-break-inside: avoid; border: 1px solid #bbb; border-radius: 3mm; padding: 4mm; position: relative; display: flex; flex-direction: column; gap: 3mm; }
+.sheet-task::before { content: counter(t); position: absolute; top: -3mm; left: -3mm; width: 8mm; height: 8mm; border-radius: 50%; background: #111; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+.sheet-prompt { font-weight: 700; margin: 0; font-size: 11pt; }
+.sheet-viz { display: flex; justify-content: center; }
+.sheet-viz .viz, .sheet-task .viz { max-height: 42mm; }
+.sheet-viz .numeral { font-size: 28pt; }
+.sheet-task .zoomline-tools { display: none; }
+.sheet-task .money-note { width: 70px; height: 36px; font-size: 9pt; }
+.sheet-task .coin-gold, .sheet-task .coin-silver { width: 34px; height: 34px; font-size: 8pt; }
+.sheet-task .coin-copper, .sheet-task .coin-tiny { width: 28px; height: 28px; font-size: 7pt; }
+.sheet-task .pv-digit { font-size: 18pt; }
+.sheet-task .pv-col { min-width: 56px; }
+.sheet-task .aligned { font-size: 16pt; }
+.sheet-task .mirror-glass { min-height: 60px; }
+.paper-choices { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(30mm, 1fr)); gap: 2mm 4mm; }
+.paper-choices li { display: flex; align-items: center; gap: 2mm; }
+.paper-box { width: 5mm; height: 5mm; border: 1.5px solid #111; border-radius: 1mm; flex: none; }
+.paper-letter { font-weight: 800; font-size: 9pt; color: #444; }
+.paper-choice-viz { display: flex; max-width: 34mm; }
+.paper-choice-viz .viz { max-height: 26mm; }
+.paper-choice-label { font-size: 14pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+.paper-order { display: flex; flex-wrap: wrap; gap: 3mm; }
+.paper-chip { border: 1.5px solid #111; border-radius: 2mm; padding: 1mm 3mm; font-size: 13pt; font-weight: 700; display: flex; max-width: 34mm; }
+.paper-write { font-size: 12pt; margin: 2mm 0 0; }
+.paper-line { width: 100%; color: #111; }
+.paper-hint { font-size: 9pt; color: #555; margin: 0; }
+.sheet-task .grid100, .sheet-task .viz-grid100 { max-width: 40mm; }
+.sheet-task .grid100-cap { display: none; }
+.sheet-foot { margin-top: 6mm; font-size: 8pt; color: #666; text-align: right; }
+.facit-list { columns: 2; column-gap: 8mm; font-size: 11pt; padding-left: 6mm; }
+.facit-list li { break-inside: avoid; margin-bottom: 3mm; }
+.facit-why { color: #444; font-size: 9.5pt; }
+.no-colors .sheet * { filter: grayscale(1); }
+
+@page { size: A4; margin: 12mm; }
+
+@media print {
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .print-root, .print-root * { visibility: visible; }
+  .print-root { position: absolute; left: 0; top: 0; width: 100%; margin: 0; }
+  .no-print, .mentor-nav, .topbar, .speech-note, .storage-banner { display: none !important; }
+  .sheet { box-shadow: none; padding: 0; margin: 0; max-width: none; border-radius: 0; }
+  .sheet.facit { break-before: page; page-break-before: always; }
+  .with-colors .sheet, .with-colors .sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-colors .sheet, .no-colors .sheet * { -webkit-print-color-adjust: economy; print-color-adjust: economy; }
+  .anim-pop, .anim-up, .anim-fade { animation: none !important; }
+}
