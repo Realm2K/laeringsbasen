@@ -423,3 +423,8 @@
 .task-visual > svg, .fb-proof > svg, .worked-visual > svg, .hint-visual > svg { display: block; }
 .task-visual > .numeral, .fb-proof > .numeral { display: flex; justify-content: center; width: fit-content; }
 .task-visual > .pv, .fb-proof > .pv, .worked-visual > .pv { display: flex; width: fit-content; }
+.hv-pick { flex-direction: column; height: auto; min-height: 120px; padding: var(--s3) var(--s5); gap: 4px; border: 3px solid var(--line); }
+.hv-pick svg { color: #c99a00; }
+.hv-eq { font-size: 3.5rem; font-weight: 900; line-height: 1; }
+.end-star { color: #dccfb9; }
+[data-world='brok-decimal'] .end-star { color: #34476b; }

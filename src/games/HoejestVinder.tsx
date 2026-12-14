@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { createRng, hashSeed } from '../core/rng'
 import { talTilOrd } from '../core/talord'
-import { Frog } from '../components/art'
+import { Avatar, Frog } from '../components/art'
 import { Icon } from '../components/Icon'
 import { Numeral, Seesaw, TensOnesPic } from '../components/manip/leo'
 import { SpeakButton } from '../components/SpeakButton'
@@ -14,7 +14,7 @@ import { reverseDigits } from '../generators/util'
 
 const ROUNDS = 6
 
-export default function HoejestVinder({ progress, onAttempt, onFinish }: GameProps) {
+export default function HoejestVinder({ profile, progress, onAttempt, onFinish }: GameProps) {
   const two = unlocked(progress, 'l6-tieren-foerst')
   const rng = useMemo(() => createRng(hashSeed('hv', Date.now())), [])
   const [opp, setOpp] = useState<'cpu' | 'mentor' | null>(null)
@@ -100,26 +100,31 @@ export default function HoejestVinder({ progress, onAttempt, onFinish }: GamePro
           <div className="hv-cards">
             <div className="hv-card me">
               <span className="hv-who">Dig</span>
-              <Numeral value={cards[0]} colorDigits={two} />
-              {two ? <TensOnesPic value={cards[0]} /> : null}
+              <Numeral value={cards[0]} colorDigits={cards[0] >= 10} />
+              <TensOnesPic value={cards[0]} />
             </div>
             <div className="hv-card them">
               <span className="hv-who">{oppName}</span>
-              <Numeral value={cards[1]} colorDigits={two} />
-              {two ? <TensOnesPic value={cards[1]} /> : null}
+              <Numeral value={cards[1]} colorDigits={cards[1] >= 10} />
+              <TensOnesPic value={cards[1]} />
             </div>
           </div>
           {answer && <Seesaw left={cards[0]} right={cards[1]} sign={cards[0] > cards[1] ? '>' : cards[0] < cards[1] ? '<' : '='} />}
           {!answer ? (
             <div className="btn-row hv-choose">
-              <button type="button" className="btn btn-lg" onClick={() => choose('me')}>
-                Jeg vinder
+              <button type="button" className="btn btn-lg hv-pick" onClick={() => choose('me')} aria-label="Jeg vinder">
+                <Avatar id={profile.avatar} size={56} />
+                <Icon name="trophy" />
+                <span>Jeg vinder</span>
               </button>
-              <button type="button" className="btn btn-lg" onClick={() => choose('same')}>
-                Lige
+              <button type="button" className="btn btn-lg hv-pick" onClick={() => choose('same')} aria-label="Lige store">
+                <span className="hv-eq" aria-hidden="true">=</span>
+                <span>Lige</span>
               </button>
-              <button type="button" className="btn btn-lg" onClick={() => choose('them')}>
-                {oppName} vinder
+              <button type="button" className="btn btn-lg hv-pick" onClick={() => choose('them')} aria-label={`${oppName} vinder`}>
+                {opp === 'mentor' ? <Icon name="users" size={44} /> : <Frog size={56} />}
+                <Icon name="trophy" />
+                <span>{oppName} vinder</span>
               </button>
             </div>
           ) : (

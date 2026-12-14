@@ -121,7 +121,7 @@
 .answer-input { width: 220px; height: 72px; text-align: center; font-size: var(--fs-2xl); font-family: var(--font-tech); font-weight: 700; border-radius: var(--r-md); border: 3px solid var(--line); background: var(--surface); color: var(--ink); }
 .answer-input:focus { border-color: var(--primary); outline: none; }
 .input-warn { color: var(--warn); font-weight: 700; }
-.keypad { display: grid; grid-template-columns: repeat(4, 72px); gap: var(--s2); }
+.keypad { display: grid; grid-template-columns: repeat(3, 80px); gap: var(--s2); }
 .keypad .key { height: 60px; font-family: var(--font-tech); }
 
 .shade-response, .build-response { display: flex; flex-direction: column; align-items: center; gap: var(--s3); background: var(--surface); border-radius: var(--card-radius); padding: var(--s4); box-shadow: var(--shadow-1); }
@@ -198,6 +198,14 @@
   .choices.cols-3 { --c: 2; }
   .tob { grid-template-columns: 1fr; }
   .tob-supply { flex-direction: row; justify-content: center; }
-  .keypad { grid-template-columns: repeat(4, 64px); }
+  .keypad { grid-template-columns: repeat(3, 72px); }
   .pv-col { min-width: 72px; }
+}
+
+/* Leonora: store mål – fyld skærmen på stående iPad */
+.round-smaa-tal .choice { min-height: 140px; }
+@media (orientation: portrait) and (min-height: 900px) {
+  .round-smaa-tal .choice { min-height: 220px; }
+  .round-smaa-tal .choice-visual > * { max-height: 300px; }
+  .round-smaa-tal .task-visual .viz { max-height: 420px; }
 }

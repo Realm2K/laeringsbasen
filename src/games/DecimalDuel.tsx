@@ -107,8 +107,12 @@ export default function DecimalDuel({ profile, onAttempt, onFinish }: GameProps)
     if (truth === 'me') setWins((w) => w + 1)
     setJudge(j)
   }
-  const lo = q(floor(min(a, b)))
-  const hi = q(floor(max(a, b)) + 1)
+  // spænd på 1, 2, 5 eller 10 hele giver pæne etiketter på tallinjen
+  const loN = floor(min(a, b))
+  const need = floor(max(a, b)) + 1 - loN
+  const span = [1, 2, 5, 10].find((x) => x >= need) ?? 10
+  const lo = q(Math.max(0, Math.min(loN, 10 - span)))
+  const hi = q(Math.max(0, Math.min(loN, 10 - span)) + span)
 
   return (
     <div className="game duel">

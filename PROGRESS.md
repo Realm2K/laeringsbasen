@@ -4,15 +4,24 @@ Opdateres efter hver fase. En ny session skal kunne fortsætte herfra.
 
 ## Status
 - [x] Fase 0 – Plan (PLAN.md, docs/misforstaaelser.md, DECISIONS.md)
-- [ ] Fase 1 – Fundament
-- [ ] Fase 2 – Leonoras verden
-- [ ] Fase 3 – Frederiks decimaltal
-- [ ] Fase 4 – Brøker og broen
-- [ ] Fase 5 – Mentor-tilstand
-- [ ] Fase 6 – QA
-- [ ] Fase 7 – Barneperspektiv-review
-- [ ] Fase 8 – Polering
+- [x] Fase 1 – Fundament (Q-tal, formatering, talord, RNG, progression, lagring m. migrering, design tokens, aktivitetsskal)
+- [x] Fase 2 – Leonoras verden (eventyrkort, 7 baner, 19 aktivitetstyper, manipulativer, 3 spil, oplæsning)
+- [x] Fase 3 – Frederiks decimaltal (7 missioner, 20 aktivitetstyper, zoom-tallinje, hundredekvadrat, positionstavle m. veksling, penge, målebånd, Ram tallet, Butikken, Decimal-duel)
+- [x] Fase 4 – Brøker og broen (7+1 missioner, pizza/stang/tallinje, brøkvæg, dobbelt-tallinje, Makkerpar)
+- [x] Fase 5 – Mentor (PIN, overblik, barnets side med styring, misforståelser, forældrebesked, Forklar-tavle, print A4 + facit, eksport/import, indstillinger, guide)
+- [x] Fase 6 – QA (259 enhedstests, 60 e2e-tests på 3 skærmstørrelser inkl. axe/offline/print/eksport, screenshots i 4 størrelser gennemgået)
+- [x] Fase 7 – Barneperspektiv-review ×2 (REVIEW.md) – alle fund rettet
+- [x] Fase 8 – Polering (favicon, app-ikoner, PWA, Om siden, mentor-guide, tom-/fejl-/indlæsningstilstande, README)
+
+## Tal
+- 49 aktivitetstyper + 7 spil, 22 færdigheder, 35+ misforståelser.
+- Enhedstests: alle færdigheder × aktiviteter × niveauer × 1000 seeds.
+
+## Kendte begrænsninger
+- Oplæsning afhænger af enhedens danske stemme (iPad: Indstillinger → Tilgængelighed → Oplæst indhold → Stemmer → Dansk). Uden stemme vises en note til mentoren.
+- Data ligger kun i én browser; flyt med eksport/import.
+- PIN er en børnelås, ikke sikkerhed.
 
 ## Sådan fortsætter du
-- `npm ci`, `npm test` (Vitest), `npm run e2e` (Playwright; lokalt i containeren: `PW_CHROME=/usr/bin/google-chrome`).
-- Arkitektur: se README.md ("Arkitektur" og "Tilføj en færdighed").
+- `npm ci`, `npm test` (Vitest), `npm run e2e` (Playwright; i en sandkasse uden browser-download: `PW_CHROME=/usr/bin/google-chrome`), `npm run screens`.
+- Arkitektur og "Tilføj en færdighed": se README.md.

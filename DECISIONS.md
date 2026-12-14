@@ -18,3 +18,11 @@ Hvert valg er truffet ud fra pædagogikken i opgavebeskrivelsen. Nyeste nederst.
 14. **Ledsager**: "Hop", en rund grøn frø tegnet i SVG. Frøen hopper på tallinjen, så figuren har en matematisk rolle.
 15. **Auto-oplæsning**: Hver ny opgaves instruktion læses automatisk op i Leonoras verden (hun kan ikke læse, så "første gang" tolkes som første gang hver opgave vises). Frederik har oplæsning via knap, ikke automatisk.
 16. **iPad og tale**: Safari kræver en brugerhandling før tale. Forsiden kræver et tryk på et profilkort, hvilket "låser op" for talen.
+17. **Penge vises som "regnepenge"**: ud over rigtige mønter/sedler findes 10-øre og 1-øre, så alle hundrededele kan lægges konkret. Det står i "Om siden" og guiden.
+18. **Distraktorer uden kendt misforståelse**: forkerte rækkefølger/tallinje-placeringer, der ikke matcher et kendt mønster, logges uden tag (de er stadig forkerte, men vi gætter ikke en årsag).
+19. **"Tæt på" på Leonoras tallinje tæller som rigtigt** (inden for ét hop), så hun ikke straffes for unøjagtig finmotorik. Frederik får delpoint.
+20. **Talbilledtekster skjules i selve opgaven** (fx "0,3 = 30/100" under hundredekvadratet, totalen under penge, længden under målebåndet), men vises i bevis og eksempler – ellers står svaret på skærmen.
+21. **Test-krog**: Når `localStorage['laeringsbasen:e2e'] = '1'` (kun sat af Playwright), vises to skjulte knapper, der svarer rigtigt/forkert. Det gør e2e-runder robuste over for tilfældige opgaver uden at afsløre svaret i almindelig brug.
+22. **Mentor-PIN gælder pr. fane-session** (sessionStorage), så en låst iPad ikke står åben næste dag. PIN er ikke rigtig sikkerhed – det står tydeligt i opsætningen.
+23. **Spil**: Højest vinder, Gæt mit tal og Talgaden ("Hvem bor længst henne?") hos Leonora; Ram tallet, Butikken, Decimal-duel og Makkerpar hos Frederik. Modspilleren er computeren eller den voksne på samme skærm – aldrig søskende mod hinanden.
+24. **GitHub Pages via Actions**: bygges med `VITE_BASE=/laeringsbasen/`; tests kører på samme workflow før udgivelse.

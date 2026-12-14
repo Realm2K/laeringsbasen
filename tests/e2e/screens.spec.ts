@@ -3,7 +3,7 @@
  * Kør: SCREENS=1 PW_CHROME=/usr/bin/google-chrome npx playwright test screens
  */
 import { test, type Page } from '@playwright/test'
-import { FRED, LEO, PIN, seed, typePin } from './helpers'
+import { FRED, LEO, PIN, playRound, seed, typePin } from './helpers'
 
 test.skip(!process.env.SCREENS, 'Kun når SCREENS=1')
 
@@ -112,4 +112,37 @@ test('screens', async ({ page }) => {
 test('opsaetning', async ({ page }) => {
   await page.goto('./')
   await shot(page, '00-opsaet-pin')
+})
+
+test('slutskærme, eksempel og spil i gang', async ({ page }) => {
+  test.setTimeout(120_000)
+  const p = prog()
+  ;(p.skills as Record<string, unknown>)['l5-teen'] = { attempts: [], level: 1, streak: 0, wrongStreak: 2, needWorked: true }
+  ;(p.skills as Record<string, unknown>)['d3-pladsvaerdi'] = { attempts: [], level: 1, streak: 0, wrongStreak: 2, needWorked: true }
+  await seed(page, { progress: { leo1: p, fred1: p } })
+  await page.goto(`./#/b/${LEO.id}/runde/l5-teen`)
+  await shot(page, '50-leo-eksempel-foerst', true)
+  await playRound(page)
+  await shot(page, '51-leo-slut', true)
+  await page.goto(`./#/b/${FRED.id}/runde/d3-pladsvaerdi`)
+  await shot(page, '52-fred-eksempel-foerst', true)
+  await playRound(page)
+  await shot(page, '53-fred-slut', true)
+  await page.goto(`./#/b/${LEO.id}/spil/hoejest-vinder`)
+  await page.locator('.opponent-pick .btn-primary').click()
+  await page.getByRole('button', { name: /Træk kort/ }).click()
+  await shot(page, '54-hoejest-vinder-kort', true)
+  await page.goto(`./#/b/${FRED.id}/spil/makkerpar`)
+  await page.locator('.mp-card').nth(0).click()
+  await page.locator('.mp-card').nth(1).click()
+  await shot(page, '55-makkerpar-vendt', true)
+  await page.goto(`./#/b/${FRED.id}/spil/decimal-duel`)
+  await page.locator('.opponent-pick .btn-primary').click()
+  for (let i = 0; i < 3; i++) {
+    await page.locator('.duel-board').first().locator('.duel-slot:not(:disabled)').first().click()
+    await page.waitForTimeout(900)
+  }
+  await shot(page, '56-duel-dom', true)
+  await page.locator('.duel-judge .btn').first().click()
+  await shot(page, '57-duel-afsloering', true)
 })
