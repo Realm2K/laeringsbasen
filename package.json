@@ -6,8 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "build:pages": "tsc -b && VITE_BASE=/laeringsbasen/ vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "e2e": "playwright test",
+    "screens": "SCREENS=1 playwright test screens",
+    "lint": "oxlint"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -4,7 +4,7 @@
  */
 import { formatFraction, formatMixed, formatQ } from '../core/format'
 import type { MisconceptionId } from '../core/misconceptions'
-import { type Q, add, cmp, dec, eq, gt, mul, q, sub } from '../core/q'
+import { type Q, add, cmp, dec, eq, gt, mul, q, sub, toPixelFloat } from '../core/q'
 import { createRng, type Rng } from '../core/rng'
 import { broekTilOrd } from '../core/talord'
 import type { Generator, Task, Visual } from './types'
@@ -407,6 +407,7 @@ export const genBroekDecimal: Generator = (p) => {
     if (!eq(q(item.n + 1, item.d), q(item.n, item.d))) wrongFr.push({ label: fr(item.n + 1, item.d), misconception: 'BRØK_KOMMA' })
     choices = buildChoices(rng, { label: fr(item.n, item.d) }, wrongFr.filter((c) => !eq(parseFr(c.label), q(item.n, item.d))), 4)
   }
+  const cells = Math.round(toPixelFloat(mul(item.dec, q(100))))
   const proof: Visual =
     item.d <= 10 || item.d === 20
       ? { type: 'doubleline', max: 1, denominator: item.d === 20 ? 20 : item.d, marks: [{ value: q(item.n, item.d), tone: 'ok' }] }
@@ -415,13 +416,13 @@ export const genBroekDecimal: Generator = (p) => {
     ...base(p, 'br-broek-decimal'),
     prompt: toDec ? `Skriv ${fr(item.n, item.d)} som decimaltal` : `Skriv ${formatQ(item.dec)} som brøk`,
     support: supportFor(p.level, 1, 2),
-    visual: { type: 'grid100', filled: Number(formatQ(mul(item.dec, q(100))).replace(/\./g, '')) },
+    visual: { type: 'grid100', filled: cells },
     response: { kind: 'choice', choices, columns: 2 },
-    proof: { type: 'row', items: [proof, { type: 'grid100', filled: Number(formatQ(mul(item.dec, q(100))).replace(/\./g, '')) }] },
+    proof: proof.type === 'grid100' ? proof : { type: 'row', items: [proof, { type: 'grid100', filled: cells }] },
     explanation: `${fr(item.n, item.d)} = ${formatQ(item.dec)}. Begge er ${formatQ(mul(item.dec, q(100)))} hundrededele af det hele.`,
     hints: {
       nudge: 'Kan du skrive brøken med nævneren 10 eller 100?',
-      visual: { text: 'Hundredekvadratet', visual: { type: 'grid100', filled: Number(formatQ(mul(item.dec, q(100))).replace(/\./g, '')) } },
+      visual: { text: 'Hundredekvadratet', visual: { type: 'grid100', filled: cells } },
       worked: { intro: 'Eksempel', steps: ['1/4 = 25/100 (gang med 25).', '25 hundrededele = 0,25.'], visual: { type: 'grid100', filled: 25 } },
     },
   }

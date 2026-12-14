@@ -176,7 +176,7 @@
 .prompt { margin: 0; flex: 1; font-size: var(--fs-xl); }
 .round-smaa-tal .prompt { font-family: var(--font-round); font-weight: 900; }
 .round-brok-decimal .prompt { font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-lg); }
-.task-visual { display: grid; justify-items: center; background: var(--surface); border-radius: var(--card-radius); padding: var(--s4); box-shadow: var(--shadow-1); }
+.task-visual { display: block; background: var(--surface); border-radius: var(--card-radius); padding: var(--s4); box-shadow: var(--shadow-1); }
 .task-visual > * { max-width: 100%; }
 .task-response { display: flex; flex-direction: column; gap: var(--s4); }
 .task-tools { display: flex; gap: var(--s3); justify-content: flex-end; flex-wrap: wrap; }
@@ -188,7 +188,7 @@
 .hint-dots i.on { background: currentColor; }
 .hint-card { border-left: 6px solid var(--hint); background: var(--surface); border-radius: var(--r-md); padding: var(--s4); box-shadow: var(--shadow-1); display: flex; flex-direction: column; gap: var(--s3); }
 .hint-step { display: flex; gap: var(--s3); align-items: flex-start; flex-wrap: wrap; }
-.hint-visual { width: 100%; display: grid; justify-items: center; }
+.hint-visual { width: 100%; display: block; }
 .response-actions { display: flex; gap: var(--s3); justify-content: flex-end; align-items: center; flex-wrap: wrap; }
 .round-smaa-tal .response-actions { justify-content: center; }
 .timer { display: flex; align-items: center; gap: 6px; font-family: var(--font-tech); font-weight: 700; color: var(--warn); }
@@ -210,7 +210,7 @@
 .fb-text { margin: 0; }
 .fb-head { display: flex; align-items: center; gap: var(--s3); }
 .fb-specific { font-weight: 700; font-size: var(--fs-lg); margin: 0; }
-.fb-proof { display: grid; justify-items: center; background: var(--surface-2); border-radius: var(--r-md); padding: var(--s3); }
+.fb-proof { display: block; background: var(--surface-2); border-radius: var(--r-md); padding: var(--s3); }
 .fb-proof > * { max-width: 100%; }
 .fb-actions { justify-content: flex-end; }
 .round-smaa-tal .fb-actions { justify-content: center; }
@@ -223,7 +223,7 @@
 .worked { display: flex; flex-direction: column; gap: var(--s3); }
 .worked-title { font-weight: 800; font-size: var(--fs-lg); }
 .worked-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--s2); font-size: var(--fs-md); }
-.worked-visual { display: grid; justify-items: center; background: var(--surface-2); border-radius: var(--r-md); padding: var(--s3); }
+.worked-visual { display: block; background: var(--surface-2); border-radius: var(--r-md); padding: var(--s3); }
 .worked-first .worked { background: var(--surface); padding: var(--s5); border-radius: var(--card-radius); box-shadow: var(--shadow-1); }
 
 /* Slut på runde */
@@ -417,3 +417,9 @@
   .world-pick { grid-template-columns: 1fr; }
   .round-dots { display: none; }
 }
+
+/* Visualiseringer i blok-kontekst: SVG får korrekt højde ud fra viewBox */
+.task-visual > *, .fb-proof > *, .worked-visual > *, .hint-visual > * { margin-left: auto; margin-right: auto; }
+.task-visual > svg, .fb-proof > svg, .worked-visual > svg, .hint-visual > svg { display: block; }
+.task-visual > .numeral, .fb-proof > .numeral { display: flex; justify-content: center; width: fit-content; }
+.task-visual > .pv, .fb-proof > .pv, .worked-visual > .pv { display: flex; width: fit-content; }
