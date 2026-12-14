@@ -1,0 +1,20 @@
+# DECISIONS – valg truffet undervejs
+
+Hvert valg er truffet ud fra pædagogikken i opgavebeskrivelsen. Nyeste nederst.
+
+1. **GitHub-repo**: Sessionen kunne ikke oprette et repo selv; Oliver oprettede `Realm2K/laeringsbasen` (offentligt), så GitHub Pages er gratis.
+2. **Routing: HashRouter.** GitHub Pages har ingen server-side fallback; hash-ruter giver ingen 404 ved genindlæsning og virker offline med service workeren.
+3. **CSS: almindelige CSS-filer + design-tokens som CSS custom properties** (`src/styles/tokens.css`). Verdens-tema skiftes med `data-world` på `<html>`. Ingen ekstra build-afhængighed, nem print-CSS.
+4. **Fonte hostes lokalt via @fontsource** (Nunito til Leonora – rund og venlig; Space Grotesk + Inter til Frederik – teknisk). Bundtes af Vite, ingen CDN.
+5. **Rationale tal**: `Q = {n, d}` med heltal (safe integers) og gcd-normalisering. Decimaltal er Q med nævner 10^k. Ingen floats i matematikken; floats bruges kun til at placere ting på skærmen (pixels).
+6. **Decimaltal læses op ciffer for ciffer efter kommaet** ("nul komma to fem"), fordi "nul komma femogtyve" forstærker LANGT_ER_STORT.
+7. **Input**: punktum tolkes som decimalkomma (0.5 = 0,5), og ",5" accepteres. Tusindtalsseparator accepteres ikke i input (børnene skriver ikke tusindtal her); i visning bruges punktum som tusindtalsseparator.
+8. **"Én"**: talTilOrd(1) = "en" (tælleform), talTilOrd(100) = "hundrede". 72 = "tooghalvfjerds" (ét ord, korrekt retskrivning).
+9. **Mestring**: ≥ 8 rigtige af de seneste 10 første forsøg, og de rigtige er fordelt på mindst 2 forskellige dage. Svar efter hint tæller med i stimen, men ikke som mestringsbevis.
+10. **Oplåsning af baner**: En bane låses op, når forudsætningen er "på vej" (mindst 6 rigtige af de seneste 8) – ikke først ved fuld mestring, da det kræver to dage og ville bremse et barn, der er klar. Mentoren kan altid låse op/springe over.
+11. **Adaptivt niveau**: 2 fejl i træk → niveau ned (min. 1) og næste opgave starter med gennemregnet eksempel. 4 rigtige i træk uden hint → niveau op.
+12. **Forsøg pr. opgave**: 1. forkerte svar → misforståelses-feedback med visuelt bevis + "Prøv igen" (det forkerte valg gråes ud). 2. forkerte svar → gennemregnet forklaring, hvor beviset peger på løsningen, som barnet så selv trykker på. Kun første forsøg tæller i mestring.
+13. **Runde-længde**: Leonora 8 opgaver, Frederik 10 opgaver (≈ 3–6 min). Ca. 25–30 % af opgaverne er repetition af tidligere/mestrede færdigheder (interleaving).
+14. **Ledsager**: "Hop", en rund grøn frø tegnet i SVG. Frøen hopper på tallinjen, så figuren har en matematisk rolle.
+15. **Auto-oplæsning**: Hver ny opgaves instruktion læses automatisk op i Leonoras verden (hun kan ikke læse, så "første gang" tolkes som første gang hver opgave vises). Frederik har oplæsning via knap, ikke automatisk.
+16. **iPad og tale**: Safari kræver en brugerhandling før tale. Forsiden kræver et tryk på et profilkort, hvilket "låser op" for talen.
