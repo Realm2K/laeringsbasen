@@ -31,6 +31,7 @@ export function Setup() {
               {step === 'pin' ? (
                 <PinPad
                   title="Vælg en PIN"
+                  error={err}
                   onComplete={(p) => {
                     setFirst(p)
                     setErr(null)

@@ -48,16 +48,19 @@ export async function typePin(page: Page, pin = PIN): Promise<void> {
 
 /** Spil en hel runde med test-krogen (rigtigt svar hver gang). */
 export async function playRound(page: Page, maxTasks = 14): Promise<void> {
+  const end = page.locator('.round-end')
   for (let i = 0; i < maxTasks; i++) {
-    const worked = page.getByRole('button', { name: /Nu prøver jeg|Jeg er klar|Prøv selv/ })
-    if (await worked.isVisible().catch(() => false)) await worked.click()
+    const worked = page.getByRole('button', { name: /Nu prøver jeg/ })
     const solve = page.getByTestId('e2e-solve')
+    await Promise.race([worked.waitFor({ timeout: 8000 }), solve.waitFor({ state: 'attached', timeout: 8000 })]).catch(() => {})
+    if (await worked.isVisible().catch(() => false)) await worked.click()
     await solve.waitFor({ state: 'attached', timeout: 8000 })
     await solve.dispatchEvent('click')
-    const next = page.locator('.fb-next')
-    await next.waitFor({ timeout: 8000 })
-    await next.click()
-    // evt. "hvorfor"-spørgsmål
-    if (await page.locator('.round-end, .end-card').first().isVisible().catch(() => false)) return
+    await page.locator('.fb-next').click()
+    const why = page.locator('.feedback.why')
+    if (await why.isVisible().catch(() => false)) await why.locator('.fb-actions .btn-primary').click()
+    await page.waitForTimeout(50)
+    if (await end.isVisible().catch(() => false)) return
   }
+  await end.waitFor({ timeout: 5000 })
 }

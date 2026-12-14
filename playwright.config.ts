@@ -18,6 +18,8 @@ export default defineConfig({
     locale: 'da-DK',
     timezoneId: 'Europe/Copenhagen',
     trace: 'retain-on-failure',
+    // stabile klik (ingen hoppende animationer) – tester samtidig reduceret bevægelse
+    reducedMotion: 'reduce',
     launchOptions,
   },
   webServer: {
