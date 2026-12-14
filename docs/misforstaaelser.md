@@ -30,6 +30,8 @@ Feedbacken siger aldrig "Forkert". Den åbner med "Lad os tjekke det sammen" (Le
 | PLADS_FORKERT | Lægger til på den forkerte plads | 3,95 + 0,1 = 3,96 | Positionstavlen viser, hvilken kolonne 0,1 hører til (tiendedele). | Navngiv kolonnerne højt: tiendedele, hundrededele. |
 | ENHED_FORKERT | Blander m/dm/cm eller kr/øre (fx ganger med 10 i stedet for 100) | 1,25 m = 12,5 cm | Målebåndet viser 1 m = 100 cm og tæller centimeterne. | Brug en rigtig lineal/meterstok. |
 | AFRUNDING_TRUNKERER | Skærer cifre af i stedet for at runde | 2,67 ≈ 2,6 | Tallinjen viser, at 2,67 ligger tættest på 2,7. | Find de to nabotal på tallinjen og se, hvilket der er tættest på. |
+| INGEN_IMELLEM | Tror der ikke findes tal mellem to "nabo"-decimaltal | "der er ingen tal mellem 0,3 og 0,4" | Zoom-tallinjen zoomer ind på intervallet og viser 0,31, 0,32 … 0,39. | Zoom ind sammen og find tal imellem. |
+| KÆDE_AFRUNDING | Afrunder i flere trin | 3,48 → 3,5 → 4 | Tallinjen viser, at 3,48 ligger tættest på 3. | Kig kun på cifferet lige efter afrundingspladsen. |
 
 ## Frederik (brøker)
 
