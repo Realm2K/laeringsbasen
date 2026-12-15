@@ -40,8 +40,10 @@ const SIGN_NAME: Record<string, string> = { '<': 'mindre end', '>': 'større end
 
 export function ChoiceResponse({ response, world, disabled, excluded, onSubmit }: ResponseProps<Extract<Response, { kind: 'choice' }>>) {
   const leo = world === 'smaa-tal'
-  const cols = response.columns ?? Math.min(response.choices.length, 4)
   const hasVisual = response.choices.some((c) => c.visual)
+  const cols0 = response.columns ?? Math.min(response.choices.length, 4)
+  // tre korte svar står pænest på én række (ellers står det tredje alene)
+  const cols = cols0 === 2 && response.choices.length === 3 && !hasVisual ? 3 : cols0
   const longText = response.choices.some((c) => c.label.length > 40)
   return (
     <div
@@ -52,8 +54,9 @@ export function ChoiceResponse({ response, world, disabled, excluded, onSubmit }
       {response.choices.map((c: Choice, i) => {
         const off = excluded.includes(c.id)
         const name = response.signs ? SIGN_NAME[c.label] : c.label || c.speak || `Mulighed ${i + 1}`
+        const say = leo && (c.speak || (c.label && /^\d+$/.test(c.label))) && !response.signs
         return (
-          <div key={c.id} className="choice-wrap">
+          <div key={c.id} className={`choice-wrap${say ? ' has-say' : ''}${c.visual ? ' has-visual' : ''}`}>
             <button
               type="button"
               className={`choice${off ? ' tried' : ''}`}
@@ -76,7 +79,7 @@ export function ChoiceResponse({ response, world, disabled, excluded, onSubmit }
                 </span>
               )}
             </button>
-            {leo && (c.speak || (c.label && /^\d+$/.test(c.label))) && !response.signs && (
+            {say && (
               <button
                 type="button"
                 className="choice-say"
@@ -392,11 +395,12 @@ export function PairingResponse({ response, disabled, onSubmit }: ResponseProps<
   const [drag, setDrag] = useState<{ row: 'a' | 'b'; i: number; x: number; y: number } | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const done = pairs.length >= Math.min(a, b)
-  const n = Math.max(a, b)
-  const cell = 92
+  const n = Math.max(a, b, 2)
+  const cell = 104
   const W = n * cell + 20
-  const yA = 70
-  const yB = 300
+  const yA = 60
+  const yB = 250
+  const H = yB + 60
   const X = (i: number): number => 10 + cell / 2 + i * cell
   const usedA = new Set(pairs.map((p) => p[0]))
   const usedB = new Set(pairs.map((p) => p[1]))
@@ -432,7 +436,7 @@ export function PairingResponse({ response, disabled, onSubmit }: ResponseProps<
     return { x: p.x, y: p.y }
   }
   const hit = (x: number, y: number): { row: 'a' | 'b'; i: number } | null => {
-    const row = Math.abs(y - yA) < 60 ? 'a' : Math.abs(y - yB) < 60 ? 'b' : null
+    const row = Math.abs(y - yA) < 62 ? 'a' : Math.abs(y - yB) < 62 ? 'b' : null
     if (!row) return null
     const i = Math.round((x - 10 - cell / 2) / cell)
     const count = row === 'a' ? a : b
@@ -461,8 +465,8 @@ export function PairingResponse({ response, disabled, onSubmit }: ResponseProps<
         aria-label={`${row === 'a' ? 'Øverst' : 'Nederst'} nummer ${i + 1}${used ? ', har en makker' : ''}`}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && tapItem(row, i)}
       >
-        <circle r={big ? 44 : 38} fill={isSel ? 'var(--warn-soft)' : used ? 'var(--good-soft)' : 'transparent'} stroke={isSel ? 'var(--accent)' : used ? 'var(--good)' : 'transparent'} strokeWidth="4" />
-        <ObjIcon name={(row === 'a' ? iconA : iconB) as ObjName} s={big ? 80 : 58} />
+        <circle r={big ? 52 : 46} fill={isSel ? 'var(--warn-soft)' : used ? 'var(--good-soft)' : 'transparent'} stroke={isSel ? 'var(--accent)' : used ? 'var(--good)' : 'transparent'} strokeWidth="4" />
+        <ObjIcon name={(row === 'a' ? iconA : iconB) as ObjName} s={big ? 92 : 70} />
       </g>
     )
   }
@@ -477,7 +481,7 @@ export function PairingResponse({ response, disabled, onSubmit }: ResponseProps<
     <div className="pairing">
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${W} 370`}
+        viewBox={`0 0 ${W} ${H}`}
         className="viz viz-pairing"
         onPointerMove={(e) => {
           if (!drag) return
@@ -497,7 +501,7 @@ export function PairingResponse({ response, disabled, onSubmit }: ResponseProps<
         aria-label="Sæt tingene sammen i par"
       >
         {pairs.map(([ai, bi], k) => (
-          <path key={k} d={`M${X(ai)} ${yA + 40}L${X(bi)} ${yB - 40}`} stroke="var(--tone-ok)" strokeWidth="7" strokeLinecap="round" className="anim-fade" />
+          <path key={k} d={`M${X(ai)} ${yA + 48}L${X(bi)} ${yB - 48}`} stroke="var(--tone-ok)" strokeWidth="7" strokeLinecap="round" className="anim-fade" />
         ))}
         {drag && <path d={`M${X(drag.i)} ${drag.row === 'a' ? yA : yB}L${drag.x} ${drag.y}`} stroke="var(--accent)" strokeWidth="6" strokeDasharray="10 8" strokeLinecap="round" />}
         {Array.from({ length: a }, (_, i) => item('a', i))}

@@ -9,6 +9,9 @@ import { Dots, HopLine, Mirror, Numeral, Objects, PairDance, Seesaw, TenFrame, T
  */
 export const CaptionContext = createContext(false)
 
+/** Brede tegninger (tallinjer, stænger) får en hel linje for sig selv i en række – ellers bliver teksten ulæselig lille. */
+const WIDE = new Set<V['type']>(['doubleline', 'zoomline', 'hopline', 'tape', 'bar10', 'fractionwall', 'aligned'])
+
 /** Tegner en visualiserings-beskrivelse (ren data) med den rette manipulativ-komponent. */
 export function Visual({ spec, interactive = false }: { spec: V; interactive?: boolean }) {
   const captions = useContext(CaptionContext)
@@ -48,7 +51,7 @@ export function Visual({ spec, interactive = false }: { spec: V; interactive?: b
     case 'tape':
       return <Tape cm={spec.cm} maxCm={spec.maxCm} caption={captions} />
     case 'doubleline':
-      return <DoubleLine max={spec.max} denominator={spec.denominator} marks={spec.marks} />
+      return <DoubleLine max={spec.max} denominator={spec.denominator} marks={spec.marks} caption={captions} />
     case 'fraction':
       return <FractionShape shape={spec.shape} n={spec.n} d={spec.d} unequal={spec.unequal} whole={spec.whole} />
     case 'fractionwall':
@@ -56,11 +59,16 @@ export function Visual({ spec, interactive = false }: { spec: V; interactive?: b
     case 'groups':
       return <Groups total={spec.total} groups={spec.groups} highlight={spec.highlight} />
     case 'row':
+      // én ting uden billedtekst: ingen række (den ville gøre tegningen unødigt smal)
+      if (spec.items.length === 1 && !spec.captions?.[0]) return <Visual spec={spec.items[0] as V} interactive={interactive} />
       return (
-        <div className={`viz-row n${spec.items.length}`}>
+        <div className={`viz-row n${spec.items.length}${spec.items.some((it) => WIDE.has(it.type)) ? ' has-wide' : ''}`}>
           {spec.items.map((it, i) => (
-            <figure key={i} className="viz-row-item">
-              <Visual spec={it} interactive={interactive} />
+            <figure key={i} className={`viz-row-item${WIDE.has(it.type) ? ' wide' : ''}`}>
+              {/* har rækken sin egen billedtekst, skjules tegningens indbyggede (ellers står den der to gange) */}
+              <CaptionContext.Provider value={captions && !spec.captions?.[i]}>
+                <Visual spec={it} interactive={interactive} />
+              </CaptionContext.Provider>
               {spec.captions?.[i] && <figcaption>{spec.captions[i]}</figcaption>}
             </figure>
           ))}

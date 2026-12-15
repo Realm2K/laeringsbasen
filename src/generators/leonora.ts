@@ -6,8 +6,11 @@
 import type { MisconceptionId } from '../core/misconceptions'
 import { q } from '../core/q'
 import { createRng, type Rng } from '../core/rng'
-import { talTilOrd, tiereOgEnere } from '../core/talord'
+import { antalTiere, talTilOrd, tiereOgEnere, tierstaenger } from '../core/talord'
 import type { Generator, IconName, Task, Visual } from './types'
+
+/** Stort begyndelsesbogstav (sætninger, der starter med et talord). */
+const stort = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1)
 import { buildChoices, distinctInts, reverseDigits, supportFor, twoDifferent } from './util'
 
 const ICONS: IconName[] = ['aeble', 'jordbaer', 'fisk', 'mariehoene', 'blomst', 'and']
@@ -311,7 +314,8 @@ export const genTaarneOrden: Generator = (p) => {
     label: support === 'concrete' ? '' : String(v),
     speak: ord(v),
     value: q(v),
-    visual: support === 'abstract' ? undefined : ({ type: 'towers', values: [v], labels: support === 'picture' } as Visual),
+    // tallet står på kortet (label) ved 'picture' – tårnet skal ikke også have det
+    visual: support === 'abstract' ? undefined : ({ type: 'towers', values: [v], labels: false } as Visual),
   }))
   const sorted = [...vals].sort((x, y) => x - y)
   return {
@@ -474,7 +478,7 @@ export const genBygTal: Generator = (p) => {
   const rev = reverseDigits(target)
   const showDigits = p.level <= 2
   const mis: { value: ReturnType<typeof q>; misconception: MisconceptionId; feedback?: string }[] = []
-  if (target % 10 !== 0 && rev !== target) mis.push({ value: q(rev), misconception: 'CIFFERVENDING', feedback: `Du byggede ${ord(rev)}. Tieren først! ${ord(target)} har ${ord(Math.floor(target / 10))} blå tierstænger.` })
+  if (target % 10 !== 0 && rev !== target) mis.push({ value: q(rev), misconception: 'CIFFERVENDING', feedback: `Du byggede ${ord(rev)}. Tieren først! ${stort(ord(target))} har ${tierstaenger(Math.floor(target / 10))}.` })
   return {
     activity: 'l-byg-tal',
     skill: p.skill,
@@ -486,7 +490,7 @@ export const genBygTal: Generator = (p) => {
     support: 'concrete',
     response: { kind: 'build', board: 'tensones', target: q(target), misconceptions: mis },
     proof: tens(target, 'tens'),
-    explanation: `${ord(target)} er ${tiereOgEnere(target)}.`,
+    explanation: `${stort(ord(target))} er ${tiereOgEnere(target)}.`,
     hints: {
       nudge: 'Hvor mange blå tierstænger skal du bruge?',
       visual: { text: `Det blå ciffer fortæller, hvor mange tierstænger.`, visual: numeral(target, true) },
@@ -584,7 +588,7 @@ export const genSammenlignTal: Generator = (p) => {
   const tb = Math.floor(b / 10)
   const explanation =
     ta !== tb
-      ? `Tieren først! ${ord(Math.max(a, b))} har ${ord(Math.max(ta, tb))} ${Math.max(ta, tb) === 1 ? 'tier' : 'tiere'}, og ${ord(Math.min(a, b))} har ${ord(Math.min(ta, tb))}. Så er ${ord(Math.max(a, b))} størst.`
+      ? `Tieren først! ${stort(ord(Math.max(a, b)))} har ${ord(Math.max(ta, tb))} ${Math.max(ta, tb) === 1 ? 'tier' : 'tiere'}, og ${ord(Math.min(a, b))} har ${ord(Math.min(ta, tb))}. Så er ${ord(Math.max(a, b))} størst.`
       : `Tierne er ens. Så kigger vi på enerne: ${ord(Math.max(a, b) % 10)} enere er flere end ${ord(Math.min(a, b) % 10)}.`
   return {
     activity: 'l-sammenlign-tal',
@@ -621,7 +625,7 @@ export const genTalVender: Generator = (p) => {
   const choices = buildChoices(
     rng,
     { label: String(target), visual: vis(target) },
-    [{ label: String(rev), visual: vis(rev), misconception: 'CIFFERVENDING', feedback: `Det er ${ord(rev)}. Tieren først! ${ord(target)} har ${ord(Math.floor(target / 10))} tiere.` }, ...extra],
+    [{ label: String(rev), visual: vis(rev), misconception: 'CIFFERVENDING', feedback: `Det er ${ord(rev)}. Tieren først! ${stort(ord(target))} har ${antalTiere(Math.floor(target / 10))}.` }, ...extra],
     3,
   )
   return {
@@ -634,7 +638,7 @@ export const genTalVender: Generator = (p) => {
     support,
     response: { kind: 'choice', choices, columns: choices.length },
     proof: { type: 'mirror', a: target, b: rev },
-    explanation: `${ord(target)} og ${ord(rev)} har de samme cifre, men de er to helt forskellige tal. ${ord(target)} har ${ord(Math.floor(target / 10))} blå tierstænger.`,
+    explanation: `${stort(ord(target))} og ${ord(rev)} har de samme cifre, men de er to helt forskellige tal. ${stort(ord(target))} har ${tierstaenger(Math.floor(target / 10))}.`,
     hints: {
       nudge: `Hvor mange tiere har ${ord(target)}?`,
       visual: { text: `Sådan ser ${ord(target)} ud med klodser.`, visual: tens(target, 'tens') },

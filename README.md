@@ -25,6 +25,20 @@ npm run screens      # screenshots af alle skærme i screenshots/out/
 
 Første gang skal Playwright have en browser: `npx playwright install chromium`. Har du allerede Chrome, kan du i stedet sætte `PW_CHROME=/sti/til/chrome`.
 
+### Layout-tjek (Chrome og Safari-motoren)
+
+`npm run e2e` kører også `tests/e2e/layout.spec.ts`, som åbner galleriet (`#/galleri`, kun når test-krogen er slået til) med alle aktivitetstyper × niveauer og alle hovedskærme, og fejler, hvis en tegning stikker ud af sin kasse, ting overlapper, tekst bliver skåret af, eller siden kan scrolles vandret.
+
+Safari kan ikke hentes til Playwright i alle miljøer. På Linux kan Safari-motoren (WebKitGTK) bruges direkte:
+
+```bash
+sudo apt-get install -y webkit2gtk-driver xvfb
+Xvfb :99 & DISPLAY=:99 WebKitWebDriver --port=4444 &
+npm run build && npx vite preview --port 4318 &
+node scripts/webkit-audit.mjs 1024 768      # galleriet i begge verdener
+node scripts/webkit-screens.mjs 768 1024    # alle skærme, gemmer screenshots i /tmp/wk-shots
+```
+
 ## Udgiv
 
 Hvert push til `main` kører `.github/workflows/deploy.yml`: typetjek → enhedstests → build → e2e → bygger med `VITE_BASE=/laeringsbasen/` → udgiver til GitHub Pages.

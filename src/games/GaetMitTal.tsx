@@ -10,7 +10,7 @@ import { SpeakButton } from '../components/SpeakButton'
 import { speak } from '../speech/speech'
 import { sfx } from '../speech/sound'
 import type { GameProps } from '../screens/GameScreen'
-import { OpponentPick, Score, unlocked } from './common'
+import { GameSay, OpponentPick, Score, unlocked } from './common'
 
 const GAMES = 3
 
@@ -100,35 +100,42 @@ export default function GaetMitTal({ progress, onAttempt, onFinish }: GameProps)
   const vmax = max > 20 && !found ? Math.min(max, hi + 2) : max
   const vspan = Math.max(1, vmax - vmin)
   const le = vspan > 40 ? 10 : vspan > 20 ? 5 : 1
+  const sayText = found
+    ? `Ja! Tallet var ${talTilOrd(secret)}!`
+    : last
+      ? `Mit tal er ${last.r === 'stoerre' ? 'større' : 'mindre'} end ${talTilOrd(last.v)}.`
+      : 'Tryk på et tal på tallinjen.'
   return (
     <div className="game gmt">
       <Score items={[{ label: 'Spil', value: `${game + 1}/${GAMES}` }, { label: 'Gæt', value: guesses.length }]} />
-      <div className="gmt-range" aria-live="polite">
+      <GameSay mood={found ? 'jubel' : last ? 'taenker' : 'glad'} say={sayText}>
         {found ? (
-          <strong>Fundet: {secret}!</strong>
+          <>Fundet! Tallet var <span className="tabular">{secret}</span></>
+        ) : last ? (
+          <span className={`gmt-answer ${last.r}`}>
+            <Icon name={last.r === 'stoerre' ? 'next' : 'back'} size={36} />
+            {last.r === 'stoerre' ? 'Større end' : 'Mindre end'} <span className="tabular">{last.v}</span>
+          </span>
         ) : (
-          <>
-            Tallet er mellem <strong className="tabular">{lo}</strong> og <strong className="tabular">{hi}</strong>
-          </>
+          'Tryk på et tal på tallinjen'
         )}
-      </div>
+      </GameSay>
       <div className="gmt-line">
-        <div className="gmt-window" style={{ left: `${4.6 + ((lo - vmin) / vspan) * 90.8}%`, width: `${((hi - lo) / vspan) * 90.8}%` }} aria-hidden="true" />
+        {!found && (
+          <p className="gmt-range" aria-live="polite">
+            Tallet er mellem <strong className="tabular">{lo}</strong> og <strong className="tabular">{hi}</strong>
+          </p>
+        )}
         <HopLine
           min={vmin}
           max={vmax}
           labelEvery={le}
+          range={found ? undefined : { lo, hi }}
           marks={guesses.filter((g) => g.v >= vmin && g.v <= vmax).map((g) => ({ value: g.v, tone: g.r === 'rigtigt' ? ('ok' as const) : ('b' as const) }))}
           frogAt={last && last.v >= vmin && last.v <= vmax ? last.v : null}
           onTap={found ? undefined : guess}
         />
       </div>
-      {last && !found && (
-        <div className={`gmt-answer ${last.r}`}>
-          <Icon name={last.r === 'stoerre' ? 'next' : 'back'} size={40} />
-          <span>{last.r === 'stoerre' ? `Større end ${last.v}` : `Mindre end ${last.v}`}</span>
-        </div>
-      )}
       {found && (
         <div className="center anim-pop">
           <button

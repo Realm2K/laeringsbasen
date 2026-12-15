@@ -134,8 +134,8 @@ export function TensOnesBuilder({ tens, ones, onChange, max = 100, speakLive = t
       </div>
       <div className="tob-readout" aria-live="polite">
         <span className="tob-num">
-          <span className="tens-digit">{tens}</span>
-          <span className="ones-digit">{ones > 9 ? `+${ones}` : ones}</span>
+          {tens > 0 && <span className="tens-digit">{tens}</span>}
+          <span className="ones-digit">{ones > 9 && tens > 0 ? `+${ones}` : ones}</span>
         </span>
         <span className="tob-words">{tiereOgEnere(Math.min(value, 100))}</span>
         {ones >= 10 && (

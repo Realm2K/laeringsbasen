@@ -165,7 +165,7 @@ export const genSammenlignBroek: Generator = (p) => {
     [{ label: fr(wrong[0], wrong[1]), speak: broekTilOrd(wrong[0], wrong[1]), misconception: trap }],
     2,
   )
-  const proof: Visual = { type: 'row', items: [wall([a[1], b[1]], [{ d: a[1], n: a[0], tone: 'a' }, { d: b[1], n: b[0], tone: 'b' }])], captions: [] }
+  const proof: Visual = wall([a[1], b[1]], [{ d: a[1], n: a[0], tone: 'a' }, { d: b[1], n: b[0], tone: 'b' }])
   const explanation =
     kind === 'sameD'
       ? `Stykkerne er lige store (samme nævner). ${Math.max(a[0], b[0])} stykker er mere end ${Math.min(a[0], b[0])}.`

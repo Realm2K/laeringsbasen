@@ -1,5 +1,5 @@
 /** Manipulativer til decimaltal og brøker (verden 2). */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { formatInt, formatQ } from '../../core/format'
 import { type Q, add, decimalPlaces, div, mul, q, sub, toPixelFloat, toUnits, cmp } from '../../core/q'
 import type { Tone } from '../../generators/types'
@@ -107,6 +107,33 @@ export function Grid100({ filled, cells, onChange, showPercent, caption = true }
 
 // ───────────── Zoom-tallinjen ─────────────
 
+/**
+ * Et "pænt" streg-mellemrum (1, 2 eller 5 gange en tierpotens), der går op i stykket og giver 5–12 streger –
+ * helst tæt på 10. Fx 1–4 → 0,5 (ikke 0,3). Falder tilbage til en tiendedel af stykket.
+ */
+export function niceStep(min: Q, max: Q): Q {
+  const span = sub(max, min)
+  let best: { s: Q; score: number } | null = null
+  for (let k = 3; k >= -5; k--) {
+    for (const m of [5, 2, 1]) {
+      const s = k >= 0 ? q(m * 10 ** k) : q(m, 10 ** -k)
+      const count = div(span, s)
+      const start = div(min, s)
+      if (count.d !== 1 || start.d !== 1 || count.n < 5 || count.n > 12) continue
+      const score = Math.abs(count.n - 10)
+      if (!best || score < best.score) best = { s, score }
+    }
+  }
+  return best ? best.s : div(span, q(10))
+}
+
+/** Små streger mellem de store: 5 for et 5-trin (0,5 → 0,1), 2 for et 2-trin, ellers 10. */
+function minorParts(step: Q): number {
+  const lead = step.n / step.d
+  const digit = Number(lead.toExponential(0).charAt(0))
+  return digit === 5 ? 5 : digit === 2 ? 2 : 10
+}
+
 interface View {
   min: Q
   max: Q
@@ -181,16 +208,21 @@ export function ZoomLine({
   const y = 120
   const [a, b] = fv
   const X = (v: number): number => pad + ((v - a) / (b - a)) * (W - 2 * pad)
-  const step = pin?.step ?? div(sub(target.max, target.min), q(10))
+  const step = pin?.step ?? niceStep(target.min, target.max)
   const stepF = toPixelFloat(step)
-  const minor = div(step, q(10))
+  const minor = div(step, q(minorParts(step)))
   const k0 = Math.floor((a - toPixelFloat(target.min)) / stepF) - 1
   const k1 = Math.ceil((b - toPixelFloat(target.min)) / stepF) + 1
   const ticks: Q[] = []
-  for (let k = Math.max(k0, -200); k <= Math.min(k1, k0 + 400); k++) ticks.push(add(target.min, mul(step, q(k))))
+  // kun streger inden for det synlige stykke (resten ville alligevel blive klippet væk)
+  const inClip = (v: number): boolean => X(v) >= pad - 30 && X(v) <= W - pad + 30
+  for (let k = Math.max(k0, -200); k <= Math.min(k1, k0 + 400); k++) {
+    const t = add(target.min, mul(step, q(k)))
+    if (inClip(toPixelFloat(t))) ticks.push(t)
+  }
   const pxPerStep = ((W - 2 * pad) * stepF) / (b - a)
   const labelEvery = pin?.labelEvery && pin.fractionLabels ? pin.labelEvery : pxPerStep >= 60 ? 1 : pxPerStep >= 28 ? 2 : 5
-  const showMinor = !pin?.fractionLabels && pxPerStep / 10 >= 5
+  const showMinor = !pin?.fractionLabels && pxPerStep / minorParts(step) >= 5
   const depth = stack.length - 1
 
   const fmt = (v: Q): string => {
@@ -202,7 +234,24 @@ export function ZoomLine({
     return formatQ(v)
   }
 
+  // etiketter over mærkerne: læg dem i flere højder, når de ellers ville ramme hinanden
+  const labelLevel = new Map<number, number>()
+  {
+    const placed: { x: number; w: number; level: number }[] = []
+    marks
+      .map((m, i) => ({ i, v: toPixelFloat(m.value), w: (m.label?.length ?? 0) * 17 + 14 }))
+      .filter((o) => o.v >= a - 1e-9 && o.v <= b + 1e-9 && marks[o.i]?.label)
+      .sort((p1, p2) => p1.v - p2.v)
+      .forEach((o) => {
+        const x = X(o.v)
+        let level = 0
+        while (level < 2 && placed.some((p) => p.level === level && Math.abs(p.x - x) < (p.w + o.w) / 2)) level++
+        placed.push({ x, w: o.w, level })
+        labelLevel.set(o.i, level)
+      })
+  }
   const svgRef = useRef<SVGSVGElement>(null)
+  const clipId = `zl-clip${useId().replace(/:/g, '')}`
   const valueAt = (clientX: number): Q | null => {
     const svg = svgRef.current
     if (!svg || !pin) return null
@@ -273,17 +322,17 @@ export function ZoomLine({
         }}
       >
         <defs>
-          <clipPath id="zl-clip">
+          <clipPath id={clipId}>
             <rect x={pad - 30} y="0" width={W - 2 * pad + 60} height="210" />
           </clipPath>
         </defs>
         <path d={`M${pad - 24} ${y}H${W - pad + 24}`} stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" />
-        <g clipPath="url(#zl-clip)">
+        <g clipPath={`url(#${clipId})`}>
           {showMinor &&
             ticks.slice(0, -1).flatMap((t, i) =>
-              Array.from({ length: 9 }, (_, j) => {
+              Array.from({ length: minorParts(step) - 1 }, (_, j) => {
                 const v = toPixelFloat(add(t, mul(minor, q(j + 1))))
-                return <path key={`m${i}-${j}`} d={`M${X(v)} ${y - 7}V${y + 7}`} stroke="var(--ink-2)" strokeWidth="1.5" />
+                return inClip(v) ? <path key={`m${i}-${j}`} d={`M${X(v)} ${y - 7}V${y + 7}`} stroke="var(--ink-2)" strokeWidth="1.5" /> : null
               }),
             )}
           {ticks.map((t, i) => {
@@ -332,7 +381,7 @@ export function ZoomLine({
               <g key={`mk${i}`} className="anim-fade">
                 <ToneShape tone={tone} x={X(v)} y={y} r={13} />
                 {m.label && (
-                  <text x={X(v)} y={y - 34 - (i % 2) * 30} textAnchor="middle" fontSize="28" fontWeight="800" fill={TONE_COLOR[tone]} fontFamily="var(--font-tech)">
+                  <text x={X(v)} y={y - 34 - (labelLevel.get(i) ?? 0) * 30} textAnchor="middle" fontSize="28" fontWeight="800" fill={TONE_COLOR[tone]} fontFamily="var(--font-tech)">
                     {m.label}
                   </text>
                 )}
@@ -346,16 +395,25 @@ export function ZoomLine({
             </g>
           )}
         </g>
-        {/* pile ved mærker uden for visningen */}
-        {marks.map((m, i) => {
-          const v = toPixelFloat(m.value)
-          if (v >= a - 1e-9 && v <= b + 1e-9) return null
-          const left = v < a
+        {/* pile ved mærker uden for visningen – nederst i hjørnet, så de ikke rammer tallene på linjen */}
+        {(['left', 'right'] as const).map((side) => {
+          const out = marks.filter((m) => {
+            const v = toPixelFloat(m.value)
+            return side === 'left' ? v < a - 1e-9 : v > b + 1e-9
+          })
+          if (!out.length) return null
+          const left = side === 'left'
+          const yy = y + 82
           return (
-            <g key={`out${i}`}>
-              <path d={left ? `M${pad - 40} ${y - 46}l16-10v20z` : `M${W - pad + 40} ${y - 46}l-16-10v20z`} fill={TONE_COLOR[m.tone ?? 'a']} />
-              <text x={left ? pad - 14 : W - pad + 14} y={y - 40} textAnchor={left ? 'start' : 'end'} fontSize="22" fill={TONE_COLOR[m.tone ?? 'a']} fontFamily="var(--font-tech)">
-                {m.label}
+            <g key={side}>
+              <path d={left ? `M${pad - 40} ${yy - 7}l16-10v20z` : `M${W - pad + 40} ${yy - 7}l-16-10v20z`} fill={TONE_COLOR[out[0]?.tone ?? 'a']} />
+              <text x={left ? pad - 18 : W - pad + 18} y={yy} textAnchor={left ? 'start' : 'end'} fontSize="22" fontWeight="700" fontFamily="var(--font-tech)">
+                {out.map((m, k) => (
+                  <tspan key={k} fill={TONE_COLOR[m.tone ?? 'a']}>
+                    {k ? '  ' : ''}
+                    {m.label ?? formatQ(m.value)}
+                  </tspan>
+                ))}
               </text>
             </g>
           )
@@ -586,7 +644,7 @@ export function Tape({ cm, maxCm, caption = true }: { cm: number; maxCm: number;
 
 // ───────────── Dobbelt-tallinje (brøk over, decimal under) ─────────────
 
-export function DoubleLine({ max, denominator, marks }: { max: number; denominator: number; marks: { value: Q; tone?: Tone }[] }) {
+export function DoubleLine({ max, denominator, marks, caption = true }: { max: number; denominator: number; marks: { value: Q; tone?: Tone }[]; caption?: boolean }) {
   const W = 1000
   const pad = 50
   const y = 120
@@ -628,10 +686,12 @@ export function DoubleLine({ max, denominator, marks }: { max: number; denominat
       {marks.map((m, i) => (
         <g key={i} className="anim-pop" style={{ transformOrigin: `${X(toPixelFloat(m.value))}px ${y}px` }}>
           <ToneShape tone={m.tone ?? 'ok'} x={X(toPixelFloat(m.value))} y={y} r={14} />
-          <text x={X(toPixelFloat(m.value))} y={y + 84} textAnchor="middle" fontSize="24" fontWeight="800" fill={TONE_COLOR[m.tone ?? 'ok']} fontFamily="var(--font-tech)">
-            {m.value.d === 1 ? m.value.n : `${m.value.n}/${m.value.d}`}
-            {decimalPlaces(m.value) !== null ? ` = ${formatQ(m.value)}` : ''}
-          </text>
+          {caption && (
+            <text x={X(toPixelFloat(m.value))} y={y + 84} textAnchor="middle" fontSize="24" fontWeight="800" fill={TONE_COLOR[m.tone ?? 'ok']} fontFamily="var(--font-tech)">
+              {m.value.d === 1 ? m.value.n : `${m.value.n}/${m.value.d}`}
+              {decimalPlaces(m.value) !== null ? ` = ${formatQ(m.value)}` : ''}
+            </text>
+          )}
         </g>
       ))}
     </svg>

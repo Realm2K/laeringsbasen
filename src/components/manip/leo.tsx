@@ -1,7 +1,7 @@
 /** Manipulativer til verden 1. Alle er SVG og skalerer til containeren. */
 import { useEffect, useMemo, useState } from 'react'
 import { createRng } from '../../core/rng'
-import { talTilOrd } from '../../core/talord'
+import { antalTiere, talTilOrd } from '../../core/talord'
 import type { IconName, Tone } from '../../generators/types'
 import { Frog, ObjIcon } from '../art'
 import { useReducedMotion } from '../hooks'
@@ -40,10 +40,14 @@ export function Objects({ count, icon, big, spread, label }: { count: number; ic
   const size = big ? 84 : 52
   const cols = Math.min(5, Math.max(1, count))
   const rows = Math.max(1, Math.ceil(count / 5))
-  const w = spread ? Math.max(cols, 5) * cell * 1.15 : cols * cell
-  const h = spread ? Math.max(rows, 2) * cell * 1.1 : rows * cell
+  // Fast bredde (5 almindelige ting + luft), så tingene har samme størrelse i alle billeder ved siden af hinanden –
+  // ellers bliver ét æble kæmpestort ved siden af fem små.
+  const base = 5 * 64
+  const w = Math.max(base, spread ? Math.max(cols, 5) * cell : cols * cell)
+  const h = spread ? Math.max(rows, 2) * cell * 1.15 : rows * cell
   const pos = useMemo(() => {
-    if (!spread) return Array.from({ length: count }, (_, i) => ({ x: (i % 5) * cell + cell / 2, y: Math.floor(i / 5) * cell + cell / 2 }))
+    const x0 = (w - cols * cell) / 2
+    if (!spread) return Array.from({ length: count }, (_, i) => ({ x: x0 + (i % 5) * cell + cell / 2, y: Math.floor(i / 5) * cell + cell / 2 }))
     // spredt: forudsigelig "tilfældig" placering uden overlap
     const rng = createRng(count * 977 + (big ? 13 : 0))
     const out: { x: number; y: number }[] = []
@@ -56,7 +60,7 @@ export function Objects({ count, icon, big, spread, label }: { count: number; ic
       out.push(p)
     }
     return out
-  }, [count, spread, big, cell, size, w, h])
+  }, [count, spread, big, cell, size, w, h, cols])
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="viz viz-objects" role="img" aria-label={label ?? `${count} ting`}>
       {count === 0 && <text x={w / 2} y={h / 2 + 8} textAnchor="middle" fontSize="24" fill="var(--ink-2)">ingen</text>}
@@ -128,7 +132,8 @@ export function Dots({ count }: { count: number }) {
 export function Towers({ values, labels, highlight }: { values: number[]; labels?: boolean; highlight?: number }) {
   const u = 30
   const gap = 34
-  const maxV = Math.max(10, ...values)
+  // ét tårn (fx i svarkort) tegnes altid i 10-skala, så kortene kan sammenlignes; flere tårne i samme billede skaleres efter det højeste
+  const maxV = values.length > 1 ? Math.max(4, ...values) : Math.max(10, ...values)
   const w = values.length * (u + gap) + gap
   const h = maxV * u + 70
   return (
@@ -232,10 +237,13 @@ export function HopLine({
   onTap,
   frogAt,
   labelEvery,
+  range,
 }: {
   min: number
   max: number
   marks: { value: number; tone?: Tone; label?: string }[]
+  /** Fremhævet (grønt) interval, fx "tallet er mellem 4 og 9" */
+  range?: { lo: number; hi: number }
   hop?: { from: number; to: number }
   onTap?: (value: number) => void
   frogAt?: number | null
@@ -279,6 +287,21 @@ export function HopLine({
   }
   return (
     <svg viewBox={`0 0 ${W} 230`} className={`viz viz-hopline${onTap ? ' tappable' : ''}`} onPointerDown={handle} role="img" aria-label={`Tallinje fra ${min} til ${max}`}>
+      {range && range.hi >= range.lo && (
+        <rect
+          className="hop-range"
+          x={X(range.lo) - 18}
+          y={y - 34}
+          width={X(range.hi) - X(range.lo) + 36}
+          height={98}
+          rx={16}
+          fill="var(--tone-ok)"
+          fillOpacity={0.14}
+          stroke="var(--tone-ok)"
+          strokeOpacity={0.55}
+          strokeWidth={3}
+        />
+      )}
       <path d={`M${pad - 20} ${y}H${W - pad + 20}`} stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
       <path d={`M${W - pad + 12} ${y - 10}l14 10-14 10`} stroke="var(--ink)" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       {Array.from({ length: span + 1 }, (_, i) => {
@@ -346,16 +369,31 @@ export function Seesaw({ left, right, showNumbers = true, sign }: { left: number
   }, [target, reduced])
   const W = 640
   const cx = W / 2
-  const py = 220
   const plank = 500
+  const arm = plank / 2 - 70
+  // Begge sider tegnes i samme målestok (ellers kan 9 se højere ud end 17):
+  // ≤ 10: store klodser; ≤ 20: mindre klodser i søjler á 10; > 20: tiere og enere.
+  const mode: 'big' | 'small' | 'bars' = Math.max(left, right) > 20 ? 'bars' : Math.max(left, right) > 10 ? 'small' : 'big'
+  // højden på en stak over planken (samme geometri som stack() nedenfor)
+  const hOf = (n: number): number => (n <= 0 ? 0 : mode === 'big' ? 21 * n + 5 : mode === 'small' ? 15 * Math.min(n, 10) + 5 : 106)
+  // plads til vippens udsving (+15 % for fjedrende overshoot i animationen)
+  const sin = Math.sin((Math.abs(target) * 1.15 * Math.PI) / 180)
+  const drop = arm * sin
+  const heavy = diff >= 0 ? right : left
+  const light = diff >= 0 ? left : right
+  const top = 10 + Math.max(hOf(heavy), hOf(light) + drop) + 12
+  const py = Math.ceil(Math.max(top, sign ? 138 : 0, 60))
+  const bottom = py + Math.max(74, showNumbers ? 66 + drop : 0, 10 + (plank / 2) * sin + 6)
+  const H = Math.ceil(bottom + 4)
+  const rad = (angle * Math.PI) / 180
+  const numPos = (side: -1 | 1): string => `translate(${cx + side * arm * Math.cos(rad)}px, ${py + 60 + side * arm * Math.sin(rad)}px)`
   const stack = (n: number, x: number) => {
-    // ≤ 20: klodser i stak; > 20: tiere og enere
-    if (n <= 20) {
-      const cs = n > 10 ? 14 : 20
-      const cols = n > 10 ? 2 : 1
+    if (mode !== 'bars') {
+      const cs = mode === 'small' ? 14 : 20
+      const cols = mode === 'small' ? Math.ceil(n / 10) : 1
       return Array.from({ length: n }, (_, i) => {
-        const col = cols === 2 ? Math.floor(i / 10) : 0
-        const row = cols === 2 ? i % 10 : i
+        const col = mode === 'small' ? Math.floor(i / 10) : 0
+        const row = mode === 'small' ? i % 10 : i
         return <rect key={i} x={x - (cols * (cs + 2)) / 2 + col * (cs + 2)} y={-cs - row * (cs + 1) - 6} width={cs} height={cs} rx="3" fill="var(--ones)" stroke="var(--ones-dark)" strokeWidth="1.5" />
       })
     }
@@ -372,26 +410,31 @@ export function Seesaw({ left, right, showNumbers = true, sign }: { left: number
       </g>
     )
   }
+  const move = 'transform 900ms var(--ease-bounce)'
   return (
-    <svg viewBox={`0 0 ${W} 300`} className="viz viz-seesaw" role="img" aria-label={`Vippe: ${left} og ${right}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="viz viz-seesaw" role="img" aria-label={`Vippe: ${left} og ${right}`}>
       <path d={`M${cx} ${py}l-40 70h80z`} fill="var(--ink-2)" />
-      <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${cx}px ${py}px`, transition: 'transform 900ms var(--ease-bounce)' }}>
+      <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${cx}px ${py}px`, transition: move }}>
         <rect x={cx - plank / 2} y={py - 10} width={plank} height={18} rx="9" fill="#b9855a" stroke="#6e4a2b" strokeWidth="3" />
         <g transform={`translate(0 ${py - 10})`}>
-          {stack(left, cx - plank / 2 + 70)}
-          {stack(right, cx + plank / 2 - 70)}
+          {stack(left, cx - arm)}
+          {stack(right, cx + arm)}
         </g>
-        {showNumbers && (
-          <g fontFamily="var(--font-display)" fontWeight="900" fontSize="44" textAnchor="middle">
-            <text x={cx - plank / 2 + 70} y={py + 60} fill="var(--ink)">{left}</text>
-            <text x={cx + plank / 2 - 70} y={py + 60} fill="var(--ink)">{right}</text>
-          </g>
-        )}
       </g>
+      {showNumbers && (
+        <g fontFamily="var(--font-display)" fontWeight="900" fontSize="44" textAnchor="middle" fill="var(--ink)">
+          <g style={{ transform: numPos(-1), transition: move }}>
+            <text>{left}</text>
+          </g>
+          <g style={{ transform: numPos(1), transition: move }}>
+            <text>{right}</text>
+          </g>
+        </g>
+      )}
       {sign && (
-        <g className="anim-pop" style={{ transformOrigin: `${cx}px 90px` }}>
-          <circle cx={cx} cy={90} r="46" fill="var(--surface)" stroke="var(--tone-ok)" strokeWidth="5" />
-          <text x={cx} y={108} textAnchor="middle" fontSize="60" fontWeight="900" fill="var(--tone-ok)" fontFamily="var(--font-display)">
+        <g className="anim-pop" style={{ transformOrigin: `${cx}px ${py - 84}px` }}>
+          <circle cx={cx} cy={py - 84} r="46" fill="var(--surface)" stroke="var(--tone-ok)" strokeWidth="5" />
+          <text x={cx} y={py - 66} textAnchor="middle" fontSize="60" fontWeight="900" fill="var(--tone-ok)" fontFamily="var(--font-display)">
             {sign}
           </text>
         </g>
@@ -420,26 +463,32 @@ export function PairDance({ a, b, iconA, iconB, labels, autoplay = true }: { a: 
     }, 420)
     return () => window.clearInterval(id)
   }, [a, b, pairs, reduced, autoplay])
-  const n = Math.max(a, b, 1)
+  const n = Math.max(a, b, 2)
   const cell = 76
-  const W = n * cell + 40
-  const yA = 60
-  const yB = 230
+  // tal-etiketter står i en kolonne til venstre, så de aldrig dækker en ting
+  const padL = labels ? 72 : 14
+  const padR = 14
+  const W = padL + n * cell + padR
+  const more = a === b ? null : a > b ? 'A' : 'B'
+  // "uden makker" står over den øverste række eller under den nederste – aldrig mellem stregerne
+  const yA = more === 'A' ? 80 : 46
+  const yB = yA + 160
+  const H = yB + (more === 'B' ? 80 : 46)
   // startpositioner: spredt
   const scatter = useMemo(() => {
     const rng = createRng(a * 31 + b * 7)
     return {
-      A: Array.from({ length: a }, () => ({ dx: rng.int(-18, 18), dy: rng.int(-14, 14) })),
-      B: Array.from({ length: b }, () => ({ dx: rng.int(-18, 18), dy: rng.int(-14, 14) })),
+      A: Array.from({ length: a }, () => ({ dx: rng.int(-16, 16), dy: rng.int(-12, 12) })),
+      B: Array.from({ length: b }, () => ({ dx: rng.int(-16, 16), dy: rng.int(-12, 12) })),
     }
   }, [a, b])
-  const X = (i: number): number => 20 + cell / 2 + i * cell
-  const more = a === b ? null : a > b ? 'A' : 'B'
+  const X = (i: number): number => padL + cell / 2 + i * cell
   const done = step > pairs
+  const extra = Math.max(a, b) - pairs
   return (
-    <svg viewBox={`0 0 ${W} 300`} className="viz viz-pairdance" role="img" aria-label={`Pardans: ${a} og ${b}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="viz viz-pairdance" role="img" aria-label={`Pardans: ${a} og ${b}`}>
       {Array.from({ length: Math.min(step, pairs) }, (_, i) => (
-        <path key={i} d={`M${X(i)} ${yA + 30}V${yB - 30}`} stroke="var(--tone-ok)" strokeWidth="5" strokeLinecap="round" className="anim-fade" />
+        <path key={i} d={`M${X(i)} ${yA + 34}V${yB - 34}`} stroke="var(--tone-ok)" strokeWidth="5" strokeLinecap="round" className="anim-fade" />
       ))}
       {Array.from({ length: a }, (_, i) => {
         const placed = i < step || i >= pairs
@@ -447,7 +496,7 @@ export function PairDance({ a, b, iconA, iconB, labels, autoplay = true }: { a: 
         const leftover = done && i >= pairs
         return (
           <g key={`a${i}`} style={{ transform: `translate(${X(i) + off.dx}px, ${yA + off.dy}px)`, transition: 'transform 380ms var(--ease)' }}>
-            {leftover && <circle r="36" fill="none" stroke="var(--accent)" strokeWidth="4" strokeDasharray="6 5" />}
+            {leftover && <circle r="35" fill="none" stroke="var(--accent)" strokeWidth="4" strokeDasharray="6 5" />}
             <ObjIcon name={iconA} s={56} />
           </g>
         )
@@ -458,19 +507,27 @@ export function PairDance({ a, b, iconA, iconB, labels, autoplay = true }: { a: 
         const leftover = done && i >= pairs
         return (
           <g key={`b${i}`} style={{ transform: `translate(${X(i) + off.dx}px, ${yB + off.dy}px)`, transition: 'transform 380ms var(--ease)' }}>
-            {leftover && <circle r="36" fill="none" stroke="var(--accent)" strokeWidth="4" strokeDasharray="6 5" />}
+            {leftover && <circle r="35" fill="none" stroke="var(--accent)" strokeWidth="4" strokeDasharray="6 5" />}
             <ObjIcon name={iconB} s={56} />
           </g>
         )
       })}
       {labels && (
-        <g fontSize="30" fontWeight="900" fill="var(--ink-2)">
-          <text x={W - 8} y={yA + 10} textAnchor="end">{labels[0]}</text>
-          <text x={W - 8} y={yB + 10} textAnchor="end">{labels[1]}</text>
+        <g fontSize="34" fontWeight="900" fill="var(--ink)" fontFamily="var(--font-round)" textAnchor="middle">
+          <text x={padL / 2} y={yA + 12}>{labels[0]}</text>
+          <text x={padL / 2} y={yB + 12}>{labels[1]}</text>
         </g>
       )}
       {done && more && (
-        <text x={X(pairs) + ((Math.max(a, b) - pairs - 1) * cell) / 2} y={more === 'A' ? yA + 62 : yB - 44} textAnchor="middle" fontSize="20" fontWeight="800" fill="var(--accent)" className="anim-fade">
+        <text
+          x={Math.min(W - 64, Math.max(64, (X(pairs) + X(pairs + extra - 1)) / 2))}
+          y={more === 'A' ? yA - 44 : yB + 64}
+          textAnchor="middle"
+          fontSize="20"
+          fontWeight="800"
+          fill="var(--accent)"
+          className="anim-fade"
+        >
           uden makker
         </text>
       )}
@@ -486,18 +543,13 @@ export function Mirror({ a, b }: { a: number; b: number }) {
       <div className="mirror-side">
         <Numeral value={a} colorDigits />
         <TensOnesPic value={a} />
-        <div className="mirror-cap">{talTilOrd(Math.floor(a / 10))} tiere</div>
+        <div className="mirror-cap">{antalTiere(Math.floor(a / 10))}</div>
       </div>
-      <div className="mirror-glass" aria-hidden="true">
-        <svg viewBox="0 0 40 200" width="40">
-          <rect x="14" y="0" width="12" height="200" rx="6" fill="var(--tens-light)" stroke="var(--tens)" strokeWidth="2" />
-          <path d="M20 30l-10 10 M20 30l10 10 M20 170l-10-10 M20 170l10-10" stroke="var(--ink-2)" strokeWidth="3" />
-        </svg>
-      </div>
+      <div className="mirror-glass" aria-hidden="true" />
       <div className="mirror-side">
         <Numeral value={b} colorDigits />
         <TensOnesPic value={b} />
-        <div className="mirror-cap">{talTilOrd(Math.floor(b / 10))} tiere</div>
+        <div className="mirror-cap">{antalTiere(Math.floor(b / 10))}</div>
       </div>
     </div>
   )

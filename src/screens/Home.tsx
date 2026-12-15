@@ -24,7 +24,7 @@ export function Home() {
           <Icon name="lock" /> Mentor
         </Link>
       </header>
-      <main className="container">
+      <main className="container home-main">
         <h1 className="home-title">Hvem skal lære i dag?</h1>
         {data.profiles.length === 0 ? (
           <div className="empty card">
@@ -46,7 +46,7 @@ export function Home() {
                     nav(`/b/${p.id}`)
                   }}
                 >
-                  <Avatar id={p.avatar} size={112} />
+                  <Avatar id={p.avatar} size={128} />
                   <span className="pc-name">{p.name}</span>
                   <span className="pc-world">{WORLD_NAMES[p.world].title}</span>
                 </button>

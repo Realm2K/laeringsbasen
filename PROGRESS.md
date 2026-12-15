@@ -12,10 +12,11 @@ Opdateres efter hver fase. En ny session skal kunne fortsætte herfra.
 - [x] Fase 6 – QA (259 enhedstests, 60 e2e-tests på 3 skærmstørrelser inkl. axe/offline/print/eksport, screenshots i 4 størrelser gennemgået)
 - [x] Fase 7 – Barneperspektiv-review ×2 (REVIEW.md) – alle fund rettet
 - [x] Fase 8 – Polering (favicon, app-ikoner, PWA, Om siden, mentor-guide, tom-/fejl-/indlæsningstilstande, README)
+- [x] Fase 9 – Layout-polering efter Olivers screenshot: tegninger i grid i stedet for flex (Safari-fejl), samme målestok side om side, ny vippe og makkerpar, pænere tallinjer, lodret kort til iPad på højkant, valg af modstander, spil med taleboble, entalsrettelser. Automatisk layout-tjek af galleri + alle skærme i Chrome (Playwright) og Safari-motoren (WebKitGTK).
 
 ## Tal
 - 49 aktivitetstyper + 7 spil, 22 færdigheder, 35+ misforståelser.
-- Enhedstests: alle færdigheder × aktiviteter × niveauer × 1000 seeds.
+- Enhedstests: alle færdigheder × aktiviteter × niveauer × 1000 seeds (261 tests). E2E: 69 tests på 3 skærmstørrelser inkl. layout-tjek.
 
 ## Kendte begrænsninger
 - Oplæsning afhænger af enhedens danske stemme (iPad: Indstillinger → Tilgængelighed → Oplæst indhold → Stemmer → Dansk). Uden stemme vises en note til mentoren.
@@ -24,4 +25,5 @@ Opdateres efter hver fase. En ny session skal kunne fortsætte herfra.
 
 ## Sådan fortsætter du
 - `npm ci`, `npm test` (Vitest), `npm run e2e` (Playwright; i en sandkasse uden browser-download: `PW_CHROME=/usr/bin/google-chrome`), `npm run screens`.
+- Safari-motoren: se "Layout-tjek" i README.md (`scripts/webkit-audit.mjs`, `scripts/webkit-screens.mjs`).
 - Arkitektur og "Tilføj en færdighed": se README.md.

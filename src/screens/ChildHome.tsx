@@ -12,6 +12,7 @@ import type { Profile, ProfileProgress } from '../storage/schema'
 import { emptyProgress } from '../storage/schema'
 import { useData } from '../storage/store'
 import { speak } from '../speech/speech'
+import { useMediaQuery } from '../components/hooks'
 
 export function ChildHome() {
   const { profileId } = useParams()
@@ -48,6 +49,66 @@ const GAME_POS: [number, number][] = [
   [905, 520],
 ]
 
+/** Stående skærm (fx iPad på højkant): et højt kort, hvor stien snor sig opad. */
+const PW = 640
+const PH = 1060
+const STOPS_P: [number, number][] = [
+  [130, 960],
+  [330, 860],
+  [510, 750],
+  [330, 630],
+  [130, 510],
+  [330, 390],
+  [500, 270],
+]
+const GAME_POS_P: [number, number][] = [
+  [115, 275],
+  [515, 505],
+  [120, 755],
+]
+
+function MapBackground({ portrait, pathD }: { portrait: boolean; pathD: string }) {
+  const W = portrait ? PW : 1000
+  const H = portrait ? PH : 640
+  const trees: [number, number][] = portrait
+    ? [[40, 640], [600, 880], [250, 190], [600, 370], [40, 420], [600, 660]]
+    : [[70, 380], [860, 420], [380, 380], [980, 250], [60, 250]]
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="map-bg" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d9f1ff" />
+          <stop offset="1" stopColor="#fff6e8" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#sky)" rx="36" />
+      {portrait ? (
+        <>
+          <path d="M0 330Q160 280 330 320T640 300V1060H0z" fill="#dff3df" />
+          <path d="M0 600Q200 550 360 600T640 580V1060H0z" fill="#cdeccf" />
+          <path d="M0 840Q220 790 420 840T640 820V1060H0z" fill="#b5e2b8" />
+          <ellipse cx="490" cy="985" rx="90" ry="30" fill="#9fd6f5" stroke="#6bb7e0" strokeWidth="4" />
+        </>
+      ) : (
+        <>
+          <path d="M0 420Q160 340 330 400T680 380T1000 360V640H0z" fill="#cdeccf" />
+          <path d="M0 520Q200 470 420 520T1000 500V640H0z" fill="#b5e2b8" />
+          <ellipse cx="560" cy="420" rx="90" ry="34" fill="#9fd6f5" stroke="#6bb7e0" strokeWidth="4" />
+        </>
+      )}
+      {trees.map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <rect x="-6" y="0" width="12" height="40" fill="#8d5a32" />
+          <circle cy="-10" r="34" fill="#6cc070" stroke="#3f8f44" strokeWidth="4" />
+        </g>
+      ))}
+      <circle cx={portrait ? 560 : 900} cy={portrait ? 90 : 80} r="44" fill="#ffd54f" />
+      <path d={pathD} fill="none" stroke="#e8c79a" strokeWidth="44" strokeLinecap="round" />
+      <path d={pathD} fill="none" stroke="#fff3df" strokeWidth="30" strokeLinecap="round" strokeDasharray="2 26" />
+    </svg>
+  )
+}
+
 function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progress: ProfileProgress; autoRead: boolean }) {
   const nav = useNavigate()
   const skills = skillsFor('smaa-tal')
@@ -63,8 +124,14 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
     const id = window.setTimeout(() => speak(`Hej ${profile.name}! ${intro}`), 400)
     return () => window.clearTimeout(id)
   }, [profile.name, autoRead])
-  const pathD = STOPS.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `Q${(STOPS[i - 1]![0] + x) / 2 + (i % 2 ? 60 : -60)} ${(STOPS[i - 1]![1] + y) / 2} ${x} ${y}`)).join(' ')
-  const pos = STOPS[curIdx] ?? STOPS[0]!
+  const portrait = useMediaQuery('(max-aspect-ratio: 4/5)')
+  const stops = portrait ? STOPS_P : STOPS
+  const gamePos = portrait ? GAME_POS_P : GAME_POS
+  const W = portrait ? PW : 1000
+  const H = portrait ? PH : 640
+  const pathD = stops.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `Q${(stops[i - 1]![0] + x) / 2 + (i % 2 ? 60 : -60)} ${(stops[i - 1]![1] + y) / 2} ${x} ${y}`)).join(' ')
+  const pos = stops[curIdx] ?? stops[0]!
+  const at = ([x, y]: [number, number]) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` })
   return (
     <div className="page leo-home">
       <header className="topbar leo-top">
@@ -81,37 +148,17 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
       </header>
       <SpeechNote />
       <main className="map-wrap">
-        <div className="map">
-          <svg viewBox="0 0 1000 640" className="map-bg" aria-hidden="true">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#d9f1ff" />
-                <stop offset="1" stopColor="#fff6e8" />
-              </linearGradient>
-            </defs>
-            <rect width="1000" height="640" fill="url(#sky)" rx="36" />
-            <path d="M0 420Q160 340 330 400T680 380T1000 360V640H0z" fill="#cdeccf" />
-            <path d="M0 520Q200 470 420 520T1000 500V640H0z" fill="#b5e2b8" />
-            <ellipse cx="560" cy="420" rx="90" ry="34" fill="#9fd6f5" stroke="#6bb7e0" strokeWidth="4" />
-            {[[70, 380], [860, 420], [380, 380], [980, 250], [60, 250]].map(([x, y], i) => (
-              <g key={i} transform={`translate(${x} ${y})`}>
-                <rect x="-6" y="0" width="12" height="40" fill="#8d5a32" />
-                <circle cy="-10" r="34" fill="#6cc070" stroke="#3f8f44" strokeWidth="4" />
-              </g>
-            ))}
-            <circle cx="900" cy="80" r="44" fill="#ffd54f" />
-            <path d={pathD} fill="none" stroke="#e8c79a" strokeWidth="44" strokeLinecap="round" />
-            <path d={pathD} fill="none" stroke="#fff3df" strokeWidth="30" strokeLinecap="round" strokeDasharray="2 26" />
-          </svg>
+        <div className={`map${portrait ? ' portrait' : ''}`}>
+          <MapBackground portrait={portrait} pathD={pathD} />
           {states.map(({ s, m, open }, i) => {
-            const [x, y] = STOPS[i] ?? [0, 0]
+            const xy = stops[i] ?? [0, 0]
             const stars = starsOf(m)
             return (
               <button
                 type="button"
                 key={s.id}
                 className={`map-stop${open ? '' : ' locked'}${s.id === current ? ' current' : ''}${m.mastered ? ' done' : ''}`}
-                style={{ left: `${x / 10}%`, top: `${(y / 640) * 100}%` }}
+                style={at(xy)}
                 onClick={() => {
                   if (!open) {
                     speak('Den bane er låst endnu. Øv dig på banen før.')
@@ -140,14 +187,14 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
             )
           })}
           {games.map((g, i) => {
-            const [x, y] = GAME_POS[i] ?? [0, 0]
+            const xy = gamePos[i] ?? [0, 0]
             const open = gameOpen(g, progress)
             return (
               <button
                 type="button"
                 key={g.id}
                 className={`map-game${open ? '' : ' locked'}`}
-                style={{ left: `${x / 10}%`, top: `${(y / 640) * 100}%` }}
+                style={at(xy)}
                 onClick={() => {
                   if (!open) {
                     speak('Spillet er låst endnu.')
@@ -164,7 +211,7 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
               </button>
             )
           })}
-          <div className="map-frog" style={{ left: `${pos[0] / 10 - 7}%`, top: `${(pos[1] / 640) * 100 - 16}%` }} aria-hidden="true">
+          <div className="map-frog" style={at([pos[0] - 70, pos[1] - 102])} aria-hidden="true">
             <Frog size={84} mood="glad" />
           </div>
         </div>

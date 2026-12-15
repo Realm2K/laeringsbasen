@@ -9,7 +9,34 @@ export interface ActivityDef {
   generator: Generator
 }
 
-const def = (id: string, title: string, generator: Generator): ActivityDef => ({ id, title, generator })
+const def = (id: string, title: string, generator: Generator): ActivityDef => ({ id, title, generator: (p) => entalRettet(generator(p)) })
+
+const ENTAL: Record<string, string> = {
+  hundrededele: 'hundrededel',
+  tiendedele: 'tiendedel',
+  tusindedele: 'tusindedel',
+  felter: 'felt',
+  stykker: 'stykke',
+  grupper: 'gruppe',
+  klodser: 'klods',
+  tiere: 'tier',
+  enere: 'ener',
+}
+const ENTAL_RE = new RegExp(`(^|[^\\d,])1 (${Object.keys(ENTAL).join('|')})\\b`, 'g')
+
+/** "1 hundrededele" → "1 hundrededel" i alle tekster i en opgave (tal sættes ind i skabeloner, så ental kan ikke skrives fast). */
+export function ental(t: string): string {
+  return t.replace(ENTAL_RE, (_, pre: string, w: string) => `${pre}1 ${ENTAL[w] ?? w}`)
+}
+
+function entalRettet<T>(x: T): T {
+  if (typeof x === 'string') return ental(x) as T
+  if (Array.isArray(x)) return x.map(entalRettet) as T
+  if (x && typeof x === 'object' && !('n' in x && 'd' in x)) {
+    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'id' || k === 'type' || k === 'activity' || k === 'skill' ? v : entalRettet(v)])) as T
+  }
+  return x
+}
 
 /** Alle aktivitetstyper (spil ligger i src/games). */
 export const ACTIVITIES: Record<string, ActivityDef> = Object.fromEntries(

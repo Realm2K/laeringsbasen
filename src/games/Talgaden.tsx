@@ -2,14 +2,13 @@
 import { useMemo, useState } from 'react'
 import { createRng, hashSeed } from '../core/rng'
 import { talTilOrd } from '../core/talord'
-import { Avatar, Frog } from '../components/art'
+import { Avatar } from '../components/art'
 import { Icon } from '../components/Icon'
-import { SpeakButton } from '../components/SpeakButton'
 import { speak } from '../speech/speech'
 import { sfx } from '../speech/sound'
 import type { AvatarId } from '../storage/schema'
 import type { GameProps } from '../screens/GameScreen'
-import { Score } from './common'
+import { GameSay, Score } from './common'
 
 const ROUNDS = 3
 const ANIMALS: { id: AvatarId; navn: string }[] = [
@@ -94,10 +93,9 @@ export default function Talgaden({ progress, onAttempt, onFinish }: GameProps) {
   return (
     <div className="game tg">
       <Score items={[{ label: 'Runde', value: `${round + 1}/${ROUNDS}` }]} />
-      <div className="tg-msg" aria-live="polite">
-        <Frog size={56} mood={phase === 'done' ? 'jubel' : 'glad'} /> <span>{phase === 'ask' ? 'Hvem bor længst henne?' : msg}</span>
-        <SpeakButton text={phase === 'ask' ? 'Hvem bor længst henne ad gaden?' : msg} />
-      </div>
+      <GameSay mood={phase === 'done' ? 'jubel' : 'glad'} say={phase === 'ask' ? 'Hvem bor længst henne ad gaden?' : msg}>
+        {phase === 'ask' ? 'Hvem bor længst henne?' : msg}
+      </GameSay>
       <div className="tg-street" role="group" aria-label="Talgaden">
         {houses.map((h) => {
           const who = animals.find((a) => a.house === h)

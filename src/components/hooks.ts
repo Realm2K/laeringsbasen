@@ -22,6 +22,30 @@ export function useReducedMotion(): boolean {
   return r
 }
 
+/** Sandt når en CSS-medieforespørgsel passer (opdateres ved rotation/ændret vindue). */
+export function useMediaQuery(query: string): boolean {
+  const get = (): boolean => {
+    try {
+      return window.matchMedia(query).matches
+    } catch {
+      return false
+    }
+  }
+  const [r, setR] = useState(get)
+  useEffect(() => {
+    try {
+      const m = window.matchMedia(query)
+      const on = (): void => setR(m.matches)
+      on()
+      m.addEventListener('change', on)
+      return () => m.removeEventListener('change', on)
+    } catch {
+      return
+    }
+  }, [query])
+  return r
+}
+
 /** Animeret talværdi (kun til visning) */
 export function useAnimatedNumber(target: number, ms = 600): number {
   const reduced = useReducedMotion()

@@ -254,47 +254,54 @@ export function TaskPlayer({
       {phase.kind === 'why' && task.why && <WhyCard why={task.why} onDone={onDone} />}
 
       {(phase.kind === 'wrong' || phase.kind === 'reveal') && (
-        <div className="feedback check anim-up" role="status">
-          <div className="fb-head">
-            <Icon name={phase.kind === 'reveal' ? 'bulb' : 'eye'} size={28} />
-            <strong className="fb-title">{phase.kind === 'reveal' ? 'Se her – sådan hænger det sammen' : leo ? 'Lad os tjekke det sammen' : 'Lad os tjekke det'}</strong>
-          </div>
-          {phase.kind === 'wrong' && (phase.sub.feedback || phase.sub.misconception) && (
-            <p className="fb-specific">{phase.sub.feedback ?? (phase.sub.misconception ? MISCONCEPTIONS[phase.sub.misconception].feedback : '')}</p>
-          )}
-          <div className="fb-proof">
-            <CaptionContext.Provider value={true}>
-              <Visual spec={task.proof} interactive={!leo} />
-            </CaptionContext.Provider>
-          </div>
-          <p className="fb-text">{task.explanation}</p>
-          <div className="btn-row fb-actions">
-            {phase.kind === 'wrong' ? (
-              <button type="button" className="btn btn-primary btn-lg" onClick={retry} autoFocus>
-                <Icon name="retry" /> Prøv igen
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary btn-lg"
-                onClick={() => {
-                  stopSpeaking()
-                  onDone()
-                }}
-                autoFocus
-              >
-                Videre <Icon name="next" />
-              </button>
-            )}
-            {leo && <SpeakButton text={task.explanation} />}
-          </div>
-        </div>
+        <CheckCard
+          task={task}
+          leo={leo}
+          reveal={phase.kind === 'reveal'}
+          specific={phase.kind === 'wrong' ? (phase.sub.feedback ?? (phase.sub.misconception ? MISCONCEPTIONS[phase.sub.misconception].feedback : undefined)) : undefined}
+          onRetry={retry}
+          onNext={() => {
+            stopSpeaking()
+            onDone()
+          }}
+        />
       )}
     </section>
   )
 }
 
-function HintCard({ level, task }: { level: number; task: Task }) {
+/** "Lad os tjekke det"-kortet: specifik feedback, visuelt bevis og forklaring. Bruges også af galleriet. */
+export function CheckCard({ task, leo, reveal, specific, onRetry, onNext }: { task: Task; leo: boolean; reveal: boolean; specific?: string; onRetry: () => void; onNext: () => void }) {
+  return (
+    <div className="feedback check anim-up" role="status">
+      <div className="fb-head">
+        <Icon name={reveal ? 'bulb' : 'eye'} size={28} />
+        <strong className="fb-title">{reveal ? 'Se her – sådan hænger det sammen' : leo ? 'Lad os tjekke det sammen' : 'Lad os tjekke det'}</strong>
+      </div>
+      {specific && <p className="fb-specific">{specific}</p>}
+      <div className="fb-proof">
+        <CaptionContext.Provider value={true}>
+          <Visual spec={task.proof} interactive={!leo} />
+        </CaptionContext.Provider>
+      </div>
+      <p className="fb-text">{task.explanation}</p>
+      <div className="btn-row fb-actions">
+        {reveal ? (
+          <button type="button" className="btn btn-primary btn-lg" onClick={onNext} autoFocus>
+            Videre <Icon name="next" />
+          </button>
+        ) : (
+          <button type="button" className="btn btn-primary btn-lg" onClick={onRetry} autoFocus>
+            <Icon name="retry" /> Prøv igen
+          </button>
+        )}
+        {leo && <SpeakButton text={task.explanation} />}
+      </div>
+    </div>
+  )
+}
+
+export function HintCard({ level, task }: { level: number; task: Task }) {
   return (
     <div className="hint-card anim-up" role="note" aria-label={`Hjælp trin ${level}`}>
       <div className="hint-step">

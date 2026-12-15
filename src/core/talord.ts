@@ -29,6 +29,16 @@ export function tiereOgEnere(n: number): string {
   return `${tStr} og ${eStr}`
 }
 
+/** "én tier" / "tre tiere" – med rigtig ental og flertal. */
+export function antalTiere(t: number): string {
+  return t === 1 ? 'én tier' : `${talTilOrd(t)} tiere`
+}
+
+/** "én blå tierstang" / "tre blå tierstænger". */
+export function tierstaenger(t: number): string {
+  return t === 1 ? 'én blå tierstang' : `${talTilOrd(t)} blå tierstænger`
+}
+
 /** Decimaltal til oplæsning: 0,25 → "nul komma to fem" (ciffer for ciffer, se DECISIONS.md #6). */
 export function decimalTilOrd(a: Q): string {
   const places = decimalPlaces(a)

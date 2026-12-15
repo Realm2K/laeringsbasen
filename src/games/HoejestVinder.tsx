@@ -90,11 +90,21 @@ export default function HoejestVinder({ profile, progress, onAttempt, onFinish }
     <div className="game hv">
       <Score items={[{ label: 'Runde', value: `${round + 1}/${ROUNDS}` }, { label: 'Dine kort', value: mine }, { label: `${oppName}s kort`, value: theirs }]} />
       {!cards ? (
-        <div className="center game-center">
-          <button type="button" className="btn btn-primary btn-lg draw-btn" onClick={draw}>
-            <Icon name="cards" /> Træk kort
-          </button>
-        </div>
+        <>
+          <div className="hv-cards">
+            {(['Dig', oppName] as const).map((who) => (
+              <div key={who} className="hv-card back" aria-hidden="true">
+                <span className="hv-who">{who}</span>
+                <span className="hv-back" />
+              </div>
+            ))}
+          </div>
+          <div className="center game-center">
+            <button type="button" className="btn btn-primary btn-lg draw-btn" onClick={draw} autoFocus>
+              <Icon name="cards" /> Træk kort
+            </button>
+          </div>
+        </>
       ) : (
         <>
           <div className="hv-cards">

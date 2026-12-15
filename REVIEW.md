@@ -37,6 +37,21 @@ Det fungerer godt for hende: alt læses op (også svarmulighederne via højttale
 
 Det fungerer godt for ham: mørkt "mission"-udtryk, XP og rang (uden at kunne se søsterens), valgfri tidsudfordring, "Vis mig" henter billedet frem, når opgaven kun er tal, og fejl bliver vist på zoom-tallinjen i stedet for at blive kaldt forkerte.
 
+## Gennemgang 3 – layout ("sidder alt lige i skabet?")
+
+Udløst af Olivers screenshot, hvor tegningen i "Lad os tjekke det sammen" stak ud over teksten. Alle aktivitetstyper × niveauer blev gennemgået i et galleri med opgave, hjælp og bevis, på iPad liggende/stående og laptop, i både Chrome og Safari-motoren.
+
+| Fund | Rettelse |
+|---|---|
+| Tegninger stak ud af deres kasse i Safari (flex-kolonne + SVG) | ✅ Alle kasser med tegninger er grid; automatisk tjek i begge browsere |
+| 1 æble så større ud end 5 æbler; 9 så højere ud end 17 på vippen | ✅ Samme målestok side om side |
+| "uden makker" lå oven i stregerne i makkerpar-beviset | ✅ Teksten står uden for rækkerne |
+| Tallinjer med skæve trin (1,3 – 1,6) og etiketter oven i hinanden | ✅ Pæne trin, etiketter i flere højder, pile for tal uden for udsnittet |
+| Svaret stod i opgaven ("3/2 = 1,5") | ✅ Tekster skjules i selve opgaven |
+| "en tiere", "1 hundrededele", små bogstaver i starten af sætninger | ✅ Rettet + test |
+| Kortet på iPad på højkant var lille med stop oven i hinanden | ✅ Eget lodret kort |
+| Spil: "Gæt mit tal" sagde "se den grønne del", men der var ingen grøn del; tom skærm før "Træk kort"; Talgadens sidste hus skulle scrolles frem på iPad | ✅ Grønt interval, kort med bagsiden op, husene passer altid |
+
 ## Kendte, bevidste valg
 
 - Leonoras første baner bruger med vilje "store ting"-fælder (fx 2 store æbler mod 5 små), fordi det er en central misforståelse at øve.

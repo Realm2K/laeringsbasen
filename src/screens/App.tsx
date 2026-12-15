@@ -10,6 +10,7 @@ import { ErrorBoundary } from './ErrorBoundary'
 import { StorageBanner } from './StorageBanner'
 
 const Mentor = lazy(() => import('./mentor/Mentor'))
+const Gallery = lazy(() => import('./Gallery'))
 
 export function App() {
   return (
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/b/:profileId/spil/:gameId" element={<GameScreen />} />
             <Route path="/mentor/*" element={<Mentor />} />
             <Route path="/om" element={<About />} />
+            <Route path="/galleri" element={<Gallery />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

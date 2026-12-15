@@ -45,15 +45,16 @@
 
 /* ───────── Forside ───────── */
 .home { background: radial-gradient(circle at 15% 0%, #fff3d9 0, transparent 45%), radial-gradient(circle at 100% 100%, #e1e9ff 0, transparent 50%), var(--bg); }
-.home-title { text-align: center; margin: var(--s6) 0; font-size: var(--fs-3xl); }
+.home-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 12vh; }
+.home-title { text-align: center; margin: 0 0 var(--s7); font-size: var(--fs-3xl); }
 .profile-cards { list-style: none; padding: 0; margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--s6); justify-content: center; }
-.profile-card { display: flex; flex-direction: column; align-items: center; gap: var(--s3); width: 260px; padding: var(--s6) var(--s5); border: 0; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-2); transition: transform var(--dur) var(--ease-bounce), box-shadow var(--dur); }
+.profile-card { display: flex; flex-direction: column; align-items: center; gap: var(--s3); width: 280px; padding: var(--s7) var(--s5) var(--s6); border: 0; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-2); transition: transform var(--dur) var(--ease-bounce), box-shadow var(--dur); }
 .profile-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-3); }
 .profile-card:active { transform: scale(0.97); }
 .profile-card.w-smaa-tal { background: linear-gradient(180deg, #fff 0, #fff4e2 100%); border-bottom: 8px solid #2a8c4a; }
 .profile-card.w-brok-decimal { background: linear-gradient(180deg, #1c2c4a 0, #0c1424 100%); color: #eaf0fb; border-bottom: 8px solid #35d0bf; }
 .pc-name { font-family: var(--font-round); font-weight: 900; font-size: var(--fs-2xl); }
-.pc-world { font-size: var(--fs-sm); opacity: 0.85; font-weight: 600; }
+.pc-world { font-size: var(--fs-md); opacity: 0.85; font-weight: 600; }
 
 /* ───────── Opsætning ───────── */
 .setup-main { max-width: 640px; }
@@ -102,6 +103,7 @@
 @keyframes pulse { 50% { transform: scale(1.08); } }
 .map-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; padding: 0 var(--s4) var(--s4); -webkit-overflow-scrolling: touch; }
 .map { position: relative; width: 100%; min-width: 720px; max-width: min(1200px, calc((100dvh - 110px) * 1000 / 640)); margin: 0 auto; aspect-ratio: 1000 / 640; }
+.map.portrait { aspect-ratio: 640 / 1060; min-width: 0; max-width: min(760px, calc((100dvh - 110px) * 640 / 1060)); }
 .map-bg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 24px rgba(80, 50, 0, 0.12)); }
 .map-stop { position: absolute; transform: translate(-50%, -50%); width: 112px; height: 112px; border-radius: 50%; border: 6px solid #fff; background: #fff; box-shadow: 0 6px 0 #d8b98c, var(--shadow-2); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; transition: transform var(--dur) var(--ease-bounce); color: var(--ink); }
 .map-stop:hover { transform: translate(-50%, -54%); }
@@ -251,27 +253,37 @@
 .game-intro, .game-center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
 .opponent-pick { text-align: center; padding: var(--s6) 0; display: flex; flex-direction: column; align-items: center; gap: var(--s4); }
 .opponent-pick .btn-row { justify-content: center; }
+.opp-cards { display: flex; gap: var(--s5); justify-content: center; flex-wrap: wrap; }
+.opp-card { flex-direction: column; gap: var(--s3); width: 210px; height: auto; min-height: 190px; padding: var(--s5) var(--s4); border-radius: var(--card-radius); font-size: var(--fs-lg); }
+.opp-art { display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
+.btn-soft.opp-card .opp-art { background: var(--surface); }
+.opp-name { font-weight: 800; }
 
 /* Højest vinder */
 .hv-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
 .hv-card { background: var(--surface); border-radius: var(--card-radius); box-shadow: var(--shadow-2); padding: var(--s4); display: flex; flex-direction: column; align-items: center; gap: var(--s2); border: 4px solid transparent; }
 .hv-card.picked { border-color: var(--primary); }
 .hv-who { font-weight: 900; font-size: var(--fs-lg); }
-.hv-choose { display: flex; justify-content: center; gap: var(--s3); flex-wrap: wrap; }
+.hv-choose { display: flex; justify-content: center; align-items: stretch; gap: var(--s3); flex-wrap: wrap; }
+.hv-cards { width: 100%; max-width: 640px; margin: 0 auto; }
+.hv-card { --to-h: 190px; min-height: 340px; }
+.hv-card .viz-tensones { margin-top: auto; }
+.hv-back { flex: 1; width: 100%; max-width: 200px; min-height: 230px; border-radius: var(--r-md); border: 6px solid var(--surface); outline: 3px solid #e8c79a; background: repeating-linear-gradient(45deg, #5cbf5a 0 14px, #4aa948 14px 28px); }
 
 /* Gæt mit tal */
-.gmt-range { text-align: center; font-size: var(--fs-lg); font-weight: 800; }
-.gmt-window { display: flex; justify-content: center; }
-.gmt-answer { text-align: center; }
+.gmt-range { text-align: center; font-size: var(--fs-lg); font-weight: 700; margin: 0 0 calc(-1 * var(--s6)); color: var(--ink-2); }
+.gmt-line { background: var(--surface); border-radius: var(--card-radius); box-shadow: var(--shadow-1); padding: var(--s4); }
+.gmt-answer { display: inline-flex; align-items: center; gap: var(--s2); }
+.gmt-answer svg { color: var(--tone-ok); flex: none; }
 .mentor-secret { max-width: 420px; margin: 0 auto; }
 
 /* Talgaden */
-.tg-street { display: flex; gap: 6px; background: linear-gradient(180deg, var(--surface) 0 78%, #d8d2c8 78% 100%); border-radius: var(--card-radius); padding: var(--s4) var(--s3) var(--s3); box-shadow: var(--shadow-1); overflow-x: auto; }
-.tg-house { flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; border: 0; background: none; padding: 0; color: var(--ink); }
+.tg-street { display: flex; gap: 6px; justify-content: center; background: linear-gradient(180deg, var(--surface) 0 78%, #d8d2c8 78% 100%); border-radius: var(--card-radius); padding: var(--s4) var(--s3) var(--s3); box-shadow: var(--shadow-1); overflow-x: auto; }
+.tg-house { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; border: 0; background: none; padding: 0; color: var(--ink); }
 .tg-house.armed .tg-body { border-color: var(--primary); }
-.tg-roof { width: 0; height: 0; border-left: 34px solid transparent; border-right: 34px solid transparent; border-bottom: 26px solid #d9468a; }
-.tg-body { width: 60px; height: 92px; background: #fff4e2; border: 3px solid #e8c79a; border-top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px; }
-.tg-body svg { width: 46px; height: 46px; }
+.tg-roof { width: 100%; max-width: 68px; aspect-ratio: 68 / 26; background: #d9468a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tg-body { width: 88%; max-width: 60px; height: 92px; background: #fff4e2; border: 3px solid #e8c79a; border-top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px; }
+.tg-body svg { width: min(46px, 100%); height: auto; }
 .tg-door { width: 20px; height: 30px; border-radius: 10px 10px 0 0; background: #c58b54; }
 .tg-num { font-weight: 900; font-size: var(--fs-lg); margin-top: 4px; }
 .tg-stop { display: flex; justify-content: center; gap: var(--s3); flex-wrap: wrap; }
@@ -421,10 +433,23 @@
 /* Visualiseringer i blok-kontekst: SVG får korrekt højde ud fra viewBox */
 .task-visual > *, .fb-proof > *, .worked-visual > *, .hint-visual > * { margin-left: auto; margin-right: auto; }
 .task-visual > svg, .fb-proof > svg, .worked-visual > svg, .hint-visual > svg { display: block; }
-.task-visual > .numeral, .fb-proof > .numeral { display: flex; justify-content: center; width: fit-content; }
-.task-visual > .pv, .fb-proof > .pv, .worked-visual > .pv { display: flex; width: fit-content; }
-.hv-pick { flex-direction: column; height: auto; min-height: 120px; padding: var(--s3) var(--s5); gap: 4px; border: 3px solid var(--line); }
+.task-visual > .numeral, .fb-proof > .numeral, .hint-visual > .numeral, .worked-visual > .numeral { display: flex; justify-content: center; width: fit-content; }
+.task-visual > .pv, .fb-proof > .pv, .worked-visual > .pv, .hint-visual > .pv { display: flex; width: fit-content; }
+.hv-pick { flex-direction: column; height: auto; min-height: 120px; min-width: 150px; justify-content: center; padding: var(--s3) var(--s5); gap: 4px; border: 3px solid var(--line); }
 .hv-pick svg { color: #c99a00; }
 .hv-eq { font-size: 3.5rem; font-weight: 900; line-height: 1; }
 .end-star { color: #dccfb9; }
 [data-world='brok-decimal'] .end-star { color: #34476b; }
+
+/* Layout-galleri (kun test) */
+.gallery .gal-title { font-size: var(--fs-lg); margin: var(--s4) 0; }
+.gal-item { margin-bottom: var(--s7, 48px); padding-top: var(--s4); border-top: 2px dashed var(--line); }
+.gal-key { font-size: var(--fs-sm); font-family: monospace; color: var(--ink-2); margin: 0 0 var(--s3); }
+
+/*
+ * Kort med tegninger er grid i stedet for flex-kolonner: i en flex-kolonne udregner browseren (især Safari)
+ * højden på en SVG med width:100% ud fra en forkert bredde, så tegningen stak ud af sin kasse.
+ */
+.task, .feedback.check, .feedback.why, .hint-card, .worked { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; }
+.game-intro { padding-top: var(--s5); }
+.game-intro p { font-size: var(--fs-lg); max-width: 38ch; margin: 0; }
