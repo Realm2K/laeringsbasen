@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Visual as V } from '../../generators/types'
 import { Aligned, Bar10, DoubleLine, FractionShape, FractionWall, Grid100, Groups, Money, PlaceValue, Tape, ZoomLine } from './fred'
-import { Dots, HopLine, Mirror, Numeral, Objects, PairDance, Seesaw, TenFrame, Towers, TensOnesPic } from './leo'
+import { Dots, HopLine, Mirror, Numeral, Objects, PairDance, Seesaw, Statement, TenFrame, Towers, TensOnesPic, Track } from './leo'
 
 /**
  * Om tal-billedtekster (fx "0,3 = 30/100" under et hundredekvadrat) må vises.
@@ -58,6 +58,10 @@ export function Visual({ spec, interactive = false }: { spec: V; interactive?: b
       return <FractionWall rows={spec.rows} highlight={spec.highlight} showDecimals={spec.showDecimals} />
     case 'groups':
       return <Groups total={spec.total} groups={spec.groups} highlight={spec.highlight} />
+    case 'statement':
+      return <Statement a={spec.a} sign={spec.sign} b={spec.b} />
+    case 'track':
+      return <Track items={spec.items} />
     case 'row':
       // én ting uden billedtekst: ingen række (den ville gøre tegningen unødigt smal)
       if (spec.items.length === 1 && !spec.captions?.[0]) return <Visual spec={spec.items[0] as V} interactive={interactive} />

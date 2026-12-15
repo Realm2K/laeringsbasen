@@ -65,6 +65,11 @@ export default function Gallery() {
                       <p className="prompt">{task.prompt}</p>
                     </div>
                   </div>
+                  {task.stimulus && (
+                    <div className="task-stimulus" data-part="stimulus">
+                      <Visual spec={task.stimulus} />
+                    </div>
+                  )}
                   {task.visual && (
                     <div className={`task-visual support-${task.support}`} data-part="stimulus">
                       <Visual spec={task.visual} interactive={!leo} />

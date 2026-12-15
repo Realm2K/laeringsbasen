@@ -460,6 +460,59 @@ export function SkillIcon({ name, size = 48 }: { name: string; size?: number }) 
             <text x="36" y="29" fill="var(--accent)">3</text>
           </g>
         )
+      case 'ballon':
+        return (
+          <g>
+            <path d="M24 34c-2 4 2 6 0 10" fill="none" stroke={c} strokeWidth="2" strokeLinecap="round" />
+            <ellipse cx="24" cy="18" rx="12" ry="14" fill="#e8508f" stroke={c} strokeWidth="2.5" />
+            <path d="M21 32l3-2 3 2z" fill="#e8508f" stroke={c} strokeWidth="2" strokeLinejoin="round" />
+            <ellipse cx="19" cy="12" rx="3" ry="4.5" fill="#fff" opacity=".55" />
+          </g>
+        )
+      case 'krokodille':
+        return (
+          <g stroke={c} strokeWidth="2.4" strokeLinejoin="round">
+            <path d="M4 28c0-8 6-12 14-12h4l22-6-2 6-14 6h16l-2 6-22 2c-8 0-16 1-16-2z" fill="#5cbf5a" />
+            <circle cx="18" cy="16" r="4" fill="#fff" />
+            <circle cx="18.5" cy="16" r="1.6" fill={c} stroke="none" />
+            <path d="M24 22l2 3 2-3 2 3 2-3" fill="#fff" strokeWidth="1.6" />
+          </g>
+        )
+      case 'sten':
+        return (
+          <g stroke={c} strokeWidth="2.2">
+            <path d="M2 34q22-8 44 0v8H2z" fill="#9fd6f5" strokeWidth="0" />
+            <ellipse cx="10" cy="33" rx="7" ry="4" fill="#cfc6b8" />
+            <ellipse cx="24" cy="31" rx="7" ry="4" fill="#cfc6b8" />
+            <ellipse cx="38" cy="33" rx="7" ry="4" fill="#cfc6b8" />
+            <text x="10" y="35.5" textAnchor="middle" fontSize="7" fontWeight="900" fill={c} stroke="none">1</text>
+            <text x="24" y="33.5" textAnchor="middle" fontSize="7" fontWeight="900" fill={c} stroke="none">2</text>
+            <text x="38" y="35.5" textAnchor="middle" fontSize="7" fontWeight="900" fill={c} stroke="none">3</text>
+            <path d="M8 22q8-12 16-4q8-10 16 2" fill="none" strokeDasharray="3 3" strokeLinecap="round" />
+          </g>
+        )
+      case 'fabrik':
+        return (
+          <g stroke={c} strokeWidth="2.2" strokeLinejoin="round">
+            <rect x="4" y="34" width="40" height="8" rx="4" fill="var(--surface-2)" />
+            <circle cx="10" cy="38" r="2" fill={c} />
+            <circle cx="24" cy="38" r="2" fill={c} />
+            <circle cx="38" cy="38" r="2" fill={c} />
+            <rect x="10" y="6" width="7" height="26" rx="1.5" fill="var(--tens)" />
+            <rect x="21" y="25" width="7" height="7" rx="1.5" fill="var(--ones)" />
+            <rect x="30" y="25" width="7" height="7" rx="1.5" fill="var(--ones)" />
+            <rect x="30" y="16" width="7" height="7" rx="1.5" fill="var(--ones)" />
+          </g>
+        )
+      case 'telt':
+        return (
+          <g stroke={c} strokeWidth="2.4" strokeLinejoin="round">
+            <path d="M24 6L4 40h40z" fill="#ffd54f" />
+            <path d="M24 6L14 40M24 6l10 34" fill="none" />
+            <path d="M24 6V2l6 2-6 2" fill="#d9468a" />
+            <path d="M19 40q5-12 10 0" fill="#d9468a" />
+          </g>
+        )
       default:
         return <circle cx="24" cy="24" r="16" fill="none" stroke={c} strokeWidth="3" />
     }

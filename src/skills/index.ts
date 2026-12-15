@@ -28,7 +28,7 @@ export const SKILLS: Skill[] = [
     id: 'l4-tallinje', learned: 'Jo længere til højre på tallinjen, jo større er tallet.', world: 'smaa-tal', module: 'leonora', icon: 'tallinje',
     title: 'Tallinjen', mentorTitle: 'Tallinjen (0–10 og 0–20) – længere til højre er større',
     prerequisites: ['l3-trappe'], maxLevel: 3,
-    activities: [{ id: 'l-tallinje-stoerst' }, { id: 'l-placer' }, { id: 'l-et-mere' }],
+    activities: [{ id: 'l-tallinje-stoerst' }, { id: 'l-placer' }, { id: 'l-et-mere' }, { id: 'l-mellem' }],
   },
   {
     id: 'l5-teen', learned: 'Tallene fra 11 til 20 er én blå tierstang og nogle orange enere.', world: 'smaa-tal', module: 'leonora', icon: 'tierstang',
@@ -49,7 +49,7 @@ export const SKILLS: Skill[] = [
     id: 'l7-tegn', learned: 'Den åbne side af tegnet vender mod det største tal.', world: 'smaa-tal', module: 'leonora', icon: 'vippe',
     title: 'Tegnene < > =', mentorTitle: 'Tegnene < > = – fra vippe til tegn',
     prerequisites: ['l6-tieren-foerst'], maxLevel: 4,
-    activities: [{ id: 'l-tegn' }],
+    activities: [{ id: 'l-tegn' }, { id: 'l-passer' }],
   },
 
   // ───────── Verden 2: "Brøk- og decimalbasen" (4. klasse) ─────────
@@ -87,7 +87,7 @@ export const SKILLS: Skill[] = [
     id: 'd6-plusminus', learned: 'Komma under komma, når du lægger sammen og trækker fra.', world: 'brok-decimal', module: 'decimal', icon: 'kurv',
     title: 'Plus og minus', mentorTitle: 'Plus og minus med decimaltal – komma under komma, penge som støtte',
     prerequisites: ['d3-pladsvaerdi'], maxLevel: 4,
-    activities: [{ id: 'd-plus-minus' }, { id: 'd-butik-regn' }],
+    activities: [{ id: 'd-plus-minus' }, { id: 'd-butik-regn' }, { id: 'd-op-til-1' }],
   },
   {
     id: 'd7-afrunding', learned: 'Afrund ved at finde det nabotal, der ligger tættest på.', world: 'brok-decimal', module: 'decimal', icon: 'maal', challenge: true,
@@ -111,7 +111,7 @@ export const SKILLS: Skill[] = [
     id: 'b3-sammenlign', learned: 'Jo flere stykker det hele deles i, jo mindre er hvert stykke.', world: 'brok-decimal', module: 'broek', icon: 'vaeg',
     title: 'Sammenlign brøker', mentorTitle: 'Sammenlign brøker – samme nævner, samme tæller, tæt på 1/2',
     prerequisites: ['b2-taeller-naevner'], maxLevel: 3,
-    activities: [{ id: 'b-sammenlign' }],
+    activities: [{ id: 'b-sammenlign' }, { id: 'b-benchmark' }],
   },
   {
     id: 'b4-lige-store', learned: 'Når du skærer hvert stykke i flere, bliver tæller og nævner lige mange gange større.', world: 'brok-decimal', module: 'broek', icon: 'kage',
@@ -135,7 +135,7 @@ export const SKILLS: Skill[] = [
     id: 'b7-plus-minus', learned: 'Med samme nævner lægger du kun tællerne sammen – stykkerne har samme størrelse.', world: 'brok-decimal', module: 'broek', icon: 'plus',
     title: 'Plus og minus med brøker', mentorTitle: 'Plus og minus med samme nævner',
     prerequisites: ['b3-sammenlign'], maxLevel: 3,
-    activities: [{ id: 'b-plus-minus' }],
+    activities: [{ id: 'b-plus-minus' }, { id: 'b-op-til-hel' }],
   },
   {
     id: 'br1-bro', learned: '0,5 = 5/10 = 1/2. Tallet efter kommaet er ikke nævneren.', world: 'brok-decimal', module: 'bro', icon: 'bro',
@@ -151,6 +151,10 @@ export const GAMES: GameDef[] = [
   { id: 'hoejest-vinder', world: 'smaa-tal', title: 'Højest vinder', description: 'Træk et kort. Vippen viser, hvem der vinder.', skill: 'l6-tieren-foerst', requires: ['l3-trappe'], icon: 'kort' },
   { id: 'gaet-mit-tal', world: 'smaa-tal', title: 'Gæt mit tal', description: 'Find det hemmelige tal. Tallinjen bliver mindre og mindre.', skill: 'l4-tallinje', requires: ['l4-tallinje'], icon: 'gaet' },
   { id: 'talgaden', world: 'smaa-tal', title: 'Hvem bor længst henne?', description: 'Dyrene flytter ind i husene på talgaden.', skill: 'l4-tallinje', requires: ['l4-tallinje'], icon: 'hus' },
+  { id: 'ballonerne', world: 'smaa-tal', title: 'Ballonerne', description: 'Pop ballonen med flest – eller pop dem i rækkefølge.', skill: 'l1-flest5', requires: [], icon: 'ballon' },
+  { id: 'krokodillen', world: 'smaa-tal', title: 'Krokodillen', description: 'Krokodillen spiser altid den største portion.', skill: 'l2-flest10', requires: ['l2-flest10'], icon: 'krokodille' },
+  { id: 'froeens-bro', world: 'smaa-tal', title: 'Frøens bro', description: 'Læg stenene fra mindst til størst, så frøen kan hoppe over.', skill: 'l3-trappe', requires: ['l3-trappe'], icon: 'sten' },
+  { id: 'klodsfabrikken', world: 'smaa-tal', title: 'Klodsfabrikken', description: 'Byg tallene, dyrene bestiller – tieren først.', skill: 'l5-teen', requires: ['l5-teen'], icon: 'fabrik' },
   { id: 'ram-tallet', world: 'brok-decimal', title: 'Ram tallet', description: 'Skyd markøren så tæt på tallet som muligt. Zoom viser, hvor tæt du ramte.', skill: 'd5-tallinje', requires: ['d4-sammenlign'], icon: 'sigte' },
   { id: 'butikken', world: 'brok-decimal', title: 'Butikken', description: 'Brug dit budget så godt som muligt, og regn byttepengene ud.', skill: 'd6-plusminus', requires: ['d3-pladsvaerdi'], icon: 'kurv' },
   { id: 'decimal-duel', world: 'brok-decimal', title: 'Decimal-duel', description: 'Placér cifferkort i positionstavlen og lav det største tal.', skill: 'd3-pladsvaerdi', requires: ['d2-hundrededele'], icon: 'duel' },

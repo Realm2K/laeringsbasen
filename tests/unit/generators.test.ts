@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ACTIVITIES } from '../../src/generators/registry'
 import { SKILLS } from '../../src/skills'
 import { MISCONCEPTION_IDS } from '../../src/core/misconceptions'
-import { cmp, eq, sub, abs, lte, gte, type Q } from '../../src/core/q'
+import { add, cmp, eq, sub, abs, lte, gte, q, type Q } from '../../src/core/q'
+import { parseNumber } from '../../src/core/format'
 import type { Task } from '../../src/generators/types'
 
 const RUNS = 1000
@@ -133,5 +134,56 @@ describe('sværhedsgrad følger parametre', () => {
       const t = ACTIVITIES['d-placer']!.generator({ seed: s, level: 4, skill: 'd5-tallinje' })
       if (t.response.kind === 'numberline') expect(cmp(abs(sub(t.response.max, t.response.min)), { n: 1, d: 10 } as Q)).toBe(0)
     }
+  })
+})
+
+describe('nye opgavetyper giver det rigtige svar', () => {
+  const correctLabel = (t: Task): string => (t.response.kind === 'choice' ? t.response.choices.find((c) => c.correct)!.label : '')
+  it('l-mellem: det rigtige tal ligger mellem de to tal', () => {
+    for (let lvl = 1; lvl <= 3; lvl++)
+      for (let s = 1; s < 300; s++) {
+        const t = ACTIVITIES['l-mellem']!.generator({ seed: s, level: lvl, skill: 'l4-tallinje' })
+        const [a, b] = (t.prompt.match(/\d+/g) ?? []).map(Number) as [number, number]
+        const r = Number(correctLabel(t))
+        expect(r > a && r < b, t.prompt).toBe(true)
+        if (t.response.kind === 'choice') for (const c of t.response.choices.filter((c) => !c.correct)) expect(Number(c.label) > a && Number(c.label) < b, `${t.prompt}: ${c.label}`).toBe(false)
+        if (lvl <= 2) expect(t.stimulus?.type, 'talsti vises altid').toBe('track')
+      }
+  })
+  it('l-passer: "Ja" er rigtigt præcis når udsagnet passer', () => {
+    for (let lvl = 1; lvl <= 4; lvl++)
+      for (let s = 1; s < 300; s++) {
+        const t = ACTIVITIES['l-passer']!.generator({ seed: s, level: lvl, skill: 'l7-tegn' })
+        const st = t.stimulus as { type: 'statement'; a: number; sign: string; b: number }
+        const holds = st.sign === '<' ? st.a < st.b : st.sign === '>' ? st.a > st.b : st.a === st.b
+        expect(correctLabel(t), t.prompt).toBe(holds ? 'Ja' : 'Nej')
+      }
+  })
+  it('b-benchmark: rigtig placering i forhold til en halv', () => {
+    for (let lvl = 1; lvl <= 3; lvl++)
+      for (let s = 1; s < 300; s++) {
+        const t = ACTIVITIES['b-benchmark']!.generator({ seed: s, level: lvl, skill: 'b3-sammenlign' })
+        const [n, d] = (t.prompt.match(/(\d+)\/(\d+)/) ?? []).slice(1).map(Number) as [number, number]
+        const want = 2 * n < d ? 'Mindre' : 2 * n > d ? 'Mere' : 'Lig'
+        expect(correctLabel(t).startsWith(want), t.prompt).toBe(true)
+      }
+  })
+  it('b-op-til-hel: brøk + svar = 1', () => {
+    for (let lvl = 1; lvl <= 3; lvl++)
+      for (let s = 1; s < 300; s++) {
+        const t = ACTIVITIES['b-op-til-hel']!.generator({ seed: s, level: lvl, skill: 'b7-plus-minus' })
+        const [n, d] = (t.prompt.match(/(\d+)\/(\d+)/) ?? []).slice(1).map(Number) as [number, number]
+        const [m, d2] = correctLabel(t).split('/').map(Number) as [number, number]
+        expect(eq(add(q(n, d), q(m, d2)), q(1)), t.prompt).toBe(true)
+      }
+  })
+  it('d-op-til-1: tal + svar = 1', () => {
+    for (let lvl = 1; lvl <= 4; lvl++)
+      for (let s = 1; s < 300; s++) {
+        const t = ACTIVITIES['d-op-til-1']!.generator({ seed: s, level: lvl, skill: 'd6-plusminus' })
+        const x = parseNumber((t.prompt.match(/(\d+,\d+) \+/) ?? [])[1] ?? '')!
+        expect(t.response.kind).toBe('input')
+        if (t.response.kind === 'input') expect(eq(add(x, t.response.answer), q(1)), t.prompt).toBe(true)
+      }
   })
 })

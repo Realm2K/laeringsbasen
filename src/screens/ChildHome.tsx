@@ -43,11 +43,7 @@ const STOPS: [number, number][] = [
   [770, 165],
   [905, 300],
 ]
-const GAME_POS: [number, number][] = [
-  [520, 520],
-  [720, 480],
-  [905, 520],
-]
+const GAME_POS: [number, number] = [745, 505]
 
 /** Stående skærm (fx iPad på højkant): et højt kort, hvor stien snor sig opad. */
 const PW = 640
@@ -61,11 +57,7 @@ const STOPS_P: [number, number][] = [
   [330, 390],
   [500, 270],
 ]
-const GAME_POS_P: [number, number][] = [
-  [115, 275],
-  [515, 505],
-  [120, 755],
-]
+const GAME_POS_P: [number, number] = [505, 520]
 
 function MapBackground({ portrait, pathD }: { portrait: boolean; pathD: string }) {
   const W = portrait ? PW : 1000
@@ -127,6 +119,7 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
   const portrait = useMediaQuery('(max-aspect-ratio: 4/5)')
   const stops = portrait ? STOPS_P : STOPS
   const gamePos = portrait ? GAME_POS_P : GAME_POS
+  const openGames = games.filter((g) => gameOpen(g, progress)).length
   const W = portrait ? PW : 1000
   const H = portrait ? PH : 640
   const pathD = stops.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `Q${(stops[i - 1]![0] + x) / 2 + (i % 2 ? 60 : -60)} ${(stops[i - 1]![1] + y) / 2} ${x} ${y}`)).join(' ')
@@ -186,31 +179,26 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
               </button>
             )
           })}
-          {games.map((g, i) => {
-            const xy = gamePos[i] ?? [0, 0]
-            const open = gameOpen(g, progress)
-            return (
-              <button
-                type="button"
-                key={g.id}
-                className={`map-game${open ? '' : ' locked'}`}
-                style={at(xy)}
-                onClick={() => {
-                  if (!open) {
-                    speak('Spillet er låst endnu.')
-                    return
-                  }
-                  speak(g.title)
-                  nav(`/b/${profile.id}/spil/${g.id}`)
-                }}
-                aria-label={`Spil: ${g.title}${open ? '' : ' (låst)'}`}
-              >
-                <span className="game-roof" aria-hidden="true" />
-                <span className="game-icon">{open ? <SkillIcon name={g.icon} size={44} /> : <Icon name="lock" size={30} />}</span>
-                <span className="game-name">{g.title}</span>
-              </button>
-            )
-          })}
+          <button
+            type="button"
+            className="map-game playground"
+            style={at(gamePos)}
+            onClick={() => {
+              speak('Legepladsen')
+              nav(`/b/${profile.id}/spil`)
+            }}
+            aria-label={`Legepladsen: ${openGames} af ${games.length} spil er åbne`}
+          >
+            <span className="tent-flag" aria-hidden="true" />
+            <span className="tent-roof" aria-hidden="true" />
+            <span className="game-icon">
+              <SkillIcon name="telt" size={48} />
+            </span>
+            <span className="game-name">Legepladsen</span>
+            <span className="tent-play" aria-hidden="true">
+              <Icon name="play" size={18} />
+            </span>
+          </button>
           <div className="map-frog" style={at([pos[0] - 70, pos[1] - 102])} aria-hidden="true">
             <Frog size={84} mood="glad" />
           </div>
@@ -252,8 +240,17 @@ function FrederikBase({ profile, progress }: { profile: Profile; progress: Profi
   const games = GAMES.filter((g) => g.world === 'brok-decimal')
   const rank = [...RANKS].reverse().find((r) => progress.stars >= r.min) ?? RANKS[0]!
   const next = RANKS.find((r) => r.min > progress.stars)
+  const rankPct = next ? Math.round(((progress.stars - rank.min) / (next.min - rank.min)) * 100) : 100
   const mastered = skills.filter((s) => mastery(progress.skills[s.id]).mastered)
-  const focus = progress.focusSkill
+  const focus = progress.focusSkill && skills.some((s) => s.id === progress.focusSkill) ? progress.focusSkill : null
+  const ordered = MODULES.flatMap((m) => skills.filter((s) => s.module === m.id))
+  const nextSkill = (focus ? skills.find((s) => s.id === focus) : undefined) ?? ordered.find((s) => isUnlocked(s, ctx) && !mastery(progress.skills[s.id]).mastered) ?? ordered[0]!
+  const codeOf = (s: Skill): string => {
+    const list = skills.filter((x) => x.module === s.module)
+    return (s.module === 'decimal' ? 'D' : s.module === 'broek' ? 'B' : 'X') + (list.indexOf(s) + 1)
+  }
+  const nm = mastery(progress.skills[nextSkill.id])
+  const nLvl = progress.skills[nextSkill.id]?.level ?? 1
   return (
     <div className="page fred-home">
       <header className="topbar fred-top">
@@ -263,74 +260,114 @@ function FrederikBase({ profile, progress }: { profile: Profile; progress: Profi
         <Avatar id={profile.avatar} size={48} />
         <div className="fred-id">
           <strong>{profile.name}</strong>
-          <span className="muted">
-            Rang: {rank.name}
-            {next ? ` · ${next.min - progress.stars} XP til ${next.name}` : ''}
-          </span>
+          <span className="muted">Rang: {rank.name}</span>
         </div>
         <span className="spacer" />
         <span className="xp" aria-label={`${progress.stars} XP`}>
           <Icon name="zap" size={20} /> <span className="tabular">{progress.stars}</span> XP
         </span>
-        <label className="switch" title="Valgfri tidsudfordring">
+        <label className="switch timer-switch" title="Valgfri tidsudfordring">
           <input type="checkbox" checked={progress.timerChallenge} onChange={(e) => setTimerChallenge(profile.id, e.target.checked)} />
           <span className="switch-track" aria-hidden="true" />
-          <span>
+          <span className="switch-label">
             <Icon name="timer" size={18} /> Tidsudfordring
           </span>
         </label>
       </header>
       <main className="container fred-main">
-        <h1 className="fred-title">
-          Brøk- og decimalbasen <span className="muted">· {mastered.length}/{skills.length} missioner mestret</span>
-        </h1>
-        {focus && skills.find((s) => s.id === focus) && (
-          <button type="button" className="focus-card" onClick={() => nav(`/b/${profile.id}/runde/${focus}`)}>
-            <Icon name="flag" /> <span>Dagens fokus: <strong>{skills.find((s) => s.id === focus)!.title}</strong></span>
-            <span className="spacer" />
-            <span className="btn btn-primary">
-              Start <Icon name="play" size={18} />
+        <h1 className="fred-title">Brøk- og decimalbasen</h1>
+        <div className="fred-hero">
+          <button type="button" className="hero-mission" onClick={() => nav(`/b/${profile.id}/runde/${nextSkill.id}`)} aria-label={`${focus ? 'Dagens fokus' : 'Næste mission'}: start ${nextSkill.title}`}>
+            <span className="hero-kicker">
+              <Icon name={focus ? 'flag' : 'target'} size={18} /> {focus ? 'Dagens fokus' : 'Næste mission'}
+            </span>
+            <span className="hero-row">
+              <span className="hero-icon">
+                <SkillIcon name={nextSkill.icon} size={64} />
+              </span>
+              <span className="hero-text">
+                <span className="mission-code tabular">{codeOf(nextSkill)}</span>
+                <strong className="hero-title">{nextSkill.title}</strong>
+                <span className="muted">
+                  Niveau {nLvl}/{nextSkill.maxLevel} · {nm.pct}% mod mestring
+                </span>
+              </span>
+              <span className="btn btn-primary btn-lg hero-go">
+                Start <Icon name="play" size={20} />
+              </span>
             </span>
           </button>
-        )}
-        {MODULES.map((mod) => (
-          <section key={mod.id} className={`module module-${mod.id}`} aria-labelledby={`mod-${mod.id}`}>
-            <div className="module-head">
-              <h2 id={`mod-${mod.id}`}>{mod.title}</h2>
-              <span className="muted">{mod.sub}</span>
+          <div className="hero-stats" aria-label="Status">
+            <div className="stat">
+              <span className="stat-num tabular">
+                {mastered.length}
+                <small>/{skills.length}</small>
+              </span>
+              <span className="muted">missioner mestret</span>
             </div>
-            <div className="missions">
-              {skills
-                .filter((s) => s.module === mod.id)
-                .map((s, i) => (
-                  <MissionCard key={s.id} s={s} index={i} progress={progress} open={isUnlocked(s, ctx)} onOpen={() => nav(`/b/${profile.id}/runde/${s.id}`)} focus={s.id === focus} />
+            <div className="stat">
+              <span className="stat-num tabular">{rank.name}</span>
+              <span className="rank-track" aria-hidden="true">
+                <span style={{ width: `${rankPct}%` }} />
+              </span>
+              <span className="muted">{next ? `${next.min - progress.stars} XP til ${next.name}` : 'Højeste rang'}</span>
+            </div>
+          </div>
+        </div>
+        {MODULES.map((mod) => {
+          const list = skills.filter((s) => s.module === mod.id)
+          const done = list.filter((s) => mastery(progress.skills[s.id]).mastered).length
+          return (
+            <section key={mod.id} className={`module module-${mod.id}`} aria-labelledby={`mod-${mod.id}`}>
+              <div className="module-head">
+                <div>
+                  <h2 id={`mod-${mod.id}`}>{mod.title}</h2>
+                  <p className="muted module-sub">{mod.sub}</p>
+                </div>
+                <span className="module-count tabular">
+                  {done}/{list.length} mestret
+                </span>
+              </div>
+              <div className="missions">
+                {list.map((s) => (
+                  <MissionCard key={s.id} s={s} code={codeOf(s)} progress={progress} open={isUnlocked(s, ctx)} onOpen={() => nav(`/b/${profile.id}/runde/${s.id}`)} focus={s.id === focus} />
                 ))}
-            </div>
-          </section>
-        ))}
+              </div>
+            </section>
+          )
+        })}
         <section className="module module-arena" aria-labelledby="mod-arena">
           <div className="module-head">
-            <h2 id="mod-arena">Arenaen</h2>
-            <span className="muted">Spil og dueller – mod computeren eller din mentor</span>
+            <div>
+              <h2 id="mod-arena">Arenaen</h2>
+              <p className="muted module-sub">Spil og dueller – mod computeren eller din mentor</p>
+            </div>
           </div>
-          <div className="missions">
+          <div className="missions arena">
             {games.map((g) => {
               const open = gameOpen(g, progress)
               return (
                 <button type="button" key={g.id} className={`mission game${open ? '' : ' locked'}`} disabled={!open} onClick={() => nav(`/b/${profile.id}/spil/${g.id}`)}>
-                  <span className="mission-icon">{open ? <SkillIcon name={g.icon} size={44} /> : <Icon name="lock" size={30} />}</span>
-                  <span className="mission-body">
-                    <strong>{g.title}</strong>
-                    <span className="muted">{open ? g.description : `Låses op efter: ${g.requires.map((r) => SKILLS.find((s) => s.id === r)?.title).join(', ')}`}</span>
+                  <span className="mission-icon">{open ? <SkillIcon name={g.icon} size={40} /> : <Icon name="lock" size={28} />}</span>
+                  <span className="mission-head">
+                    <strong className="mission-title">{g.title}</strong>
                   </span>
+                  <span className="mission-desc muted">{open ? g.description : `Låses op efter: ${g.requires.map((r) => SKILLS.find((s) => s.id === r)?.title).join(', ')}`}</span>
+                  {open && (
+                    <span className="game-go" aria-hidden="true">
+                      <Icon name="play" size={16} /> Spil
+                    </span>
+                  )}
                 </button>
               )
             })}
           </div>
         </section>
         {progress.badges.length > 0 && (
-          <section className="badges" aria-labelledby="badges-h">
-            <h2 id="badges-h">Badges</h2>
+          <section className="badges module" aria-labelledby="badges-h">
+            <div className="module-head">
+              <h2 id="badges-h">Badges</h2>
+            </div>
             <ul className="badge-list" role="list">
               {progress.badges.map((b) => (
                 <li key={b} className="badge">
@@ -356,37 +393,43 @@ export function badgeName(id: string): string {
   return m[id] ?? id
 }
 
-function MissionCard({ s, index, progress, open, onOpen, focus }: { s: Skill; index: number; progress: ProfileProgress; open: boolean; onOpen: () => void; focus: boolean }) {
+function MissionCard({ s, code, progress, open, onOpen, focus }: { s: Skill; code: string; progress: ProfileProgress; open: boolean; onOpen: () => void; focus: boolean }) {
   const m = mastery(progress.skills[s.id])
   const lvl = progress.skills[s.id]?.level ?? 1
   const status = m.mastered ? 'Mestret' : m.status === 'paa-vej' ? 'På vej' : m.status === 'i-gang' ? 'I gang' : 'Ny'
+  const sClass = m.mastered ? 'mestret' : m.status
   return (
     <button type="button" className={`mission${open ? '' : ' locked'}${m.mastered ? ' mastered' : ''}${focus ? ' focus' : ''}`} disabled={!open} onClick={onOpen} aria-label={`${s.title}. ${open ? `${status}, niveau ${lvl} af ${s.maxLevel}, ${m.pct} procent` : 'Låst'}`}>
-      <span className="mission-icon">{open ? <SkillIcon name={s.icon} size={44} /> : <Icon name="lock" size={30} />}</span>
-      <span className="mission-body">
-        <span className="mission-top">
-          <span className="mission-code tabular">{(s.module === 'decimal' ? 'D' : s.module === 'broek' ? 'B' : 'X') + (index + 1)}</span>
-          <strong>{s.title}</strong>
-          {s.challenge && <span className="tag">Udfordring</span>}
-        </span>
+      <span className="mission-icon">{open ? <SkillIcon name={s.icon} size={40} /> : <Icon name="lock" size={28} />}</span>
+      <span className="mission-head">
+        <span className="mission-code tabular">{code}</span>
+        {s.challenge && <span className="tag">Udfordring</span>}
+        <span className="spacer" />
         {open ? (
-          <>
-            <span className={`progress${m.mastered ? ' mastered' : ''}`} aria-hidden="true">
-              <span style={{ width: `${m.pct}%` }} />
-            </span>
-            <span className="mission-meta muted">
-              <span className={`status status-${m.status}`}>
-                {m.mastered && <Icon name="check" size={14} />} {status}
-              </span>
-              <span>
-                Niveau {lvl}/{s.maxLevel}
-              </span>
-            </span>
-          </>
+          <span className={`status-chip s-${sClass}`}>
+            {m.mastered && <Icon name="check" size={14} strokeWidth={3} />}
+            {focus && !m.mastered && <Icon name="flag" size={14} />}
+            {status}
+          </span>
         ) : (
-          <span className="muted mission-locked">Låses op efter: {s.prerequisites.map((p) => SKILLS.find((x) => x.id === p)?.title).join(' + ')}</span>
+          <span className="status-chip s-locked">
+            <Icon name="lock" size={12} /> Låst
+          </span>
         )}
       </span>
+      <strong className="mission-title">{s.title}</strong>
+      {open ? (
+        <span className="mission-foot">
+          <span className={`progress${m.mastered ? ' mastered' : ''}`} aria-hidden="true">
+            <span style={{ width: `${m.pct}%` }} />
+          </span>
+          <span className="mission-lvl muted tabular">
+            Niveau {lvl}/{s.maxLevel}
+          </span>
+        </span>
+      ) : (
+        <span className="mission-foot muted mission-locked">Kræver: {s.prerequisites.map((p) => SKILLS.find((x) => x.id === p)?.title).join(' + ')}</span>
+      )}
     </button>
   )
 }

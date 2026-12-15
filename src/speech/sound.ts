@@ -41,7 +41,46 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   }
 }
 
+/** Kort tone, der glider fra én frekvens til en anden (pop, hop, svup). */
+function sweep(from: number, to: number, start: number, dur: number, type: OscillatorType = 'sine', gain = 0.1): void {
+  const c = ac()
+  if (!c) return
+  try {
+    const o = c.createOscillator()
+    const g = c.createGain()
+    o.type = type
+    const t0 = c.currentTime + start
+    o.frequency.setValueAtTime(from, t0)
+    o.frequency.exponentialRampToValueAtTime(to, t0 + dur)
+    g.gain.setValueAtTime(gain, t0)
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+    o.connect(g).connect(c.destination)
+    o.start(t0)
+    o.stop(t0 + dur + 0.05)
+  } catch {
+    /* ignorer */
+  }
+}
+
 export const sfx = {
+  /** ballon der springer */
+  pop(): void {
+    sweep(900, 140, 0, 0.12, 'triangle', 0.12)
+    tone(1200, 0.02, 0.05, 'square', 0.03)
+  },
+  /** krokodillen gnasker */
+  chomp(): void {
+    sweep(220, 110, 0, 0.09, 'square', 0.05)
+    sweep(240, 120, 0.14, 0.09, 'square', 0.05)
+  },
+  /** noget glider på plads */
+  place(): void {
+    sweep(380, 620, 0, 0.1, 'sine', 0.07)
+  },
+  /** pakken kører af sted */
+  whoosh(): void {
+    sweep(300, 900, 0, 0.25, 'sine', 0.05)
+  },
   correct(): void {
     tone(660, 0, 0.18)
     tone(880, 0.1, 0.25)

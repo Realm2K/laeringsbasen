@@ -83,11 +83,12 @@ test.describe('Frederiks verden', () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-    const all = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
+    const leoGames = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken']
+    const all = [...leoGames, 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
     const unlocked = all.map((g) => `spil:${g}`)
     await seed(page, { progress: { leo1: { unlocked }, fred1: { unlocked } } })
     for (const g of all) {
-      const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden'].includes(g) ? LEO.id : FRED.id
+      const who = leoGames.includes(g) ? LEO.id : FRED.id
       await page.goto(`./#/b/${who}/spil/${g}`)
       await expect(page.locator('.game, .opponent-pick').first()).toBeVisible()
       const cpu = page.locator('.opponent-pick .btn-primary')
@@ -95,6 +96,93 @@ test.describe('Frederiks verden', () => {
       await expect(page.locator('.game').first()).toBeVisible()
     }
     expect(errors).toEqual([])
+  })
+})
+
+test.describe('Leonoras legeplads', () => {
+  const allOpen = { leo1: { unlocked: ['spil:ballonerne', 'spil:krokodillen', 'spil:froeens-bro', 'spil:klodsfabrikken'] } }
+
+  test('teltet på kortet åbner legepladsen – låste spil fortæller hvorfor', async ({ page }) => {
+    await seed(page)
+    await page.goto(`./#/b/${LEO.id}`)
+    await page.getByRole('button', { name: /^Legepladsen/ }).click()
+    await expect(page.getByText('Legepladsen', { exact: true })).toBeVisible()
+    await expect(page.locator('.hub-tile')).toHaveCount(7)
+    // Ballonerne er altid åben; Krokodillen kræver bane 2
+    await expect(page.getByRole('button', { name: /^Ballonerne/ })).not.toHaveClass(/locked/)
+    await expect(page.getByRole('button', { name: 'Krokodillen (låst)' })).toBeVisible()
+    await page.getByRole('button', { name: 'Krokodillen (låst)' }).click()
+    await expect(page).toHaveURL(/\/spil$/)
+    await page.getByRole('button', { name: /^Ballonerne/ }).click()
+    await expect(page.locator('.bal-game')).toBeVisible()
+    await page.getByRole('link', { name: 'Tilbage til legepladsen' }).click()
+    await expect(page.locator('.hub-grid')).toBeVisible()
+  })
+
+  test('Ballonerne kan spilles færdig', async ({ page }) => {
+    await seed(page, { progress: allOpen })
+    await page.goto(`./#/b/${LEO.id}/spil/ballonerne`)
+    const asks = ['max', 'max', 'max', 'min', 'min', 'asc', 'asc', 'asc']
+    for (let r = 0; r < asks.length; r++) {
+      await expect(page.locator('.game-score')).toContainText(`${r + 1}/8`)
+      const balloons = page.locator('button.bal')
+      const read = async (): Promise<number[]> => (await balloons.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))).map((l) => Number(l.match(/\d+/)?.[0]))
+      const vals = await read()
+      const order = asks[r] === 'max' ? [Math.max(...vals)] : asks[r] === 'min' ? [Math.min(...vals)] : [...vals].sort((a, b) => a - b)
+      for (const v of order) {
+        // ballonerne svæver hele tiden – klik sendes direkte til knappen
+        await balloons.nth((await read()).indexOf(v)).dispatchEvent('click')
+        await page.waitForTimeout(150)
+      }
+      if (r < asks.length - 1) await expect(page.locator('.game-score')).toContainText(`${r + 2}/8`, { timeout: 6000 })
+    }
+    await expect(page.getByRole('heading', { name: 'Godt spillet!' })).toBeVisible({ timeout: 6000 })
+    await expect(page.getByRole('link', { name: /Flere spil/ })).toBeVisible()
+  })
+
+  test('Krokodillen spiser det største', async ({ page }) => {
+    await seed(page, { progress: allOpen })
+    await page.goto(`./#/b/${LEO.id}/spil/krokodillen`)
+    for (let r = 0; r < 8; r++) {
+      await page.locator('.croc-plate:not([disabled])').first().waitFor()
+      const labels = await page.locator('.croc-plate').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))
+      const [a, b] = labels.map((l) => Number(l.match(/\d+/)?.[0]))
+      if (a === b) await page.getByRole('button', { name: 'Lige mange' }).click()
+      else await page.locator('.croc-plate').nth(a! > b! ? 0 : 1).click()
+      await expect(page.locator('.croc-sentence')).toBeVisible()
+      await page.getByRole('button', { name: 'Næste' }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'Godt spillet!' })).toBeVisible()
+    await expect(page.locator('.end-star.on')).toHaveCount(3)
+  })
+
+  test('Frøens bro: stenene lægges fra mindst til størst', async ({ page }) => {
+    await seed(page, { progress: allOpen })
+    await page.goto(`./#/b/${LEO.id}/spil/froeens-bro`)
+    for (let r = 0; r < 5; r++) {
+      await page.locator('.bro-tray .bro-stone').first().waitFor()
+      const vals = (await page.locator('.bro-tray .bro-stone').allInnerTexts()).map((t) => Number(t.replace(/\D/g, ''))).sort((a, b) => a - b)
+      for (const v of vals) await page.locator('.bro-tray').getByRole('button', { name: `Sten med ${v}`, exact: true }).click()
+      await page.getByRole('button', { name: 'Næste bro' }).click({ timeout: 6000 })
+    }
+    await expect(page.getByRole('heading', { name: 'Godt spillet!' })).toBeVisible()
+  })
+
+  test('Klodsfabrikken: byg bestillingen og send pakken', async ({ page }) => {
+    await seed(page, { progress: allOpen })
+    await page.goto(`./#/b/${LEO.id}/spil/klodsfabrikken`)
+    for (let r = 0; r < 6; r++) {
+      const target = Number((await page.locator('.kf-ticket').getAttribute('aria-label'))?.match(/\d+/)?.[0])
+      // en valgt klods bliver valgt – tryk på pladen én gang pr. klods
+      await page.locator('.tob-ten').click()
+      for (let t = 0; t < Math.floor(target / 10); t++) await page.locator('.tob-mat').click({ position: { x: 10, y: 10 } })
+      if (target % 10) await page.locator('.tob-one').click()
+      for (let o = 0; o < target % 10; o++) await page.locator('.tob-mat').click({ position: { x: 10, y: 10 } })
+      await expect(page.locator('.tob-num')).toHaveText(String(target))
+      await page.getByRole('button', { name: /Send pakken/ }).click()
+      await page.getByRole('button', { name: 'Næste bestilling' }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'Godt spillet!' })).toBeVisible()
   })
 })
 
@@ -118,7 +206,7 @@ test.describe('mentor', () => {
     await page.getByRole('link', { name: 'Forklar' }).click()
     await page.getByRole('tab', { name: 'Tiere og enere' }).click()
     await page.locator('.tob-ten').click()
-    await page.locator('.tob-mat').click()
+    await page.locator('.tob-mat').click({ position: { x: 10, y: 10 } })
     await expect(page.locator('.tob-words')).toContainText('tre tiere og syv enere')
     // fokus-flaget vises på Leonoras kort
     await page.goto(`./#/b/${LEO.id}`)

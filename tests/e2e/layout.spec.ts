@@ -29,7 +29,7 @@ test.describe('layout', () => {
 
   test('skærme: forside, kort, base, runde, spil og mentor', async ({ page }) => {
     test.setTimeout(120_000)
-    const all = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
+    const all = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
     const unlocked = all.map((g) => `spil:${g}`)
     await seed(page, { progress: { leo1: { unlocked }, fred1: { unlocked } } })
     const found: Issue[] = []
@@ -41,9 +41,10 @@ test.describe('layout', () => {
     await visit('#/', '.home, main')
     await visit(`#/b/${LEO.id}`, '.map, main')
     await visit(`#/b/${FRED.id}`, 'main')
+    await visit(`#/b/${LEO.id}/spil`, '.hub-grid')
     await visit('#/om', 'main')
     for (const g of all) {
-      const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden'].includes(g) ? LEO.id : FRED.id
+      const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken'].includes(g) ? LEO.id : FRED.id
       await page.goto(`./#/b/${who}/spil/${g}`)
       await expect(page.locator('.game, .opponent-pick').first()).toBeVisible()
       const cpu = page.locator('.opponent-pick .btn-primary')

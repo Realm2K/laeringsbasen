@@ -227,6 +227,35 @@ export function Numeral({ value, colorDigits, tone }: { value: number; colorDigi
   )
 }
 
+const SIGN_WORD = { '<': 'er mindre end', '>': 'er større end', '=': 'er lig med' } as const
+
+/** Et udsagn som "12 > 7" – stort, med blå tiere og orange enere. */
+export function Statement({ a, sign, b }: { a: number; sign: '<' | '>' | '='; b: number }) {
+  return (
+    <div className="viz-statement" role="img" aria-label={`${a} ${SIGN_WORD[sign]} ${b}`}>
+      <Numeral value={a} colorDigits />
+      <span className="st-sign" aria-hidden="true">
+        {sign}
+      </span>
+      <Numeral value={b} colorDigits />
+    </div>
+  )
+}
+
+/** Talsti: tal på fliser i rækkefølge, med én tom flise ("?"). */
+export function Track({ items }: { items: (number | null)[] }) {
+  const label = items.map((v) => (v === null ? 'tom plads' : String(v))).join(', ')
+  return (
+    <div className={`viz-track n${items.length}`} role="img" aria-label={`Talsti: ${label}`}>
+      {items.map((v, i) => (
+        <span key={i} className={`track-tile${v === null ? ' gap' : ''}`}>
+          {v === null ? <span className="track-q">?</span> : <Numeral value={v} colorDigits />}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 // ───────────── Hoppende tallinje ─────────────
 
 export function HopLine({

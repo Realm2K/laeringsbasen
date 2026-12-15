@@ -56,7 +56,7 @@ export function ChoiceResponse({ response, world, disabled, excluded, onSubmit }
         const name = response.signs ? SIGN_NAME[c.label] : c.label || c.speak || `Mulighed ${i + 1}`
         const say = leo && (c.speak || (c.label && /^\d+$/.test(c.label))) && !response.signs
         return (
-          <div key={c.id} className={`choice-wrap${say ? ' has-say' : ''}${c.visual ? ' has-visual' : ''}`}>
+          <div key={c.id} className={`choice-wrap${say ? ' has-say' : ''}${c.visual ? ' has-visual' : ''}${c.icon ? ' has-icon' : ''}`}>
             <button
               type="button"
               className={`choice${off ? ' tried' : ''}`}
@@ -70,6 +70,11 @@ export function ChoiceResponse({ response, world, disabled, excluded, onSubmit }
               {c.visual && (
                 <span className="choice-visual">
                   <Visual spec={c.visual} />
+                </span>
+              )}
+              {c.icon && (
+                <span className={`choice-icon ${c.icon}`} aria-hidden="true">
+                  <Icon name={c.icon === 'ja' ? 'check' : 'x'} size={44} strokeWidth={3.4} />
                 </span>
               )}
               {c.label && <span className={`choice-label${response.signs ? ' sign' : ''}`}>{c.label}</span>}

@@ -167,7 +167,24 @@ export function TaskPlayer({
           <h2 id="task-prompt" className="prompt">
             {task.prompt}
           </h2>
-          <SpeakButton text={say} big={leo} />
+          <div className="bubble-tools">
+            {answering && task.visual && task.support === 'abstract' && (
+              <button type="button" className={`btn btn-soft tool-btn${showVisual ? ' on' : ''}`} onClick={() => setShowVisual((v) => !v)} aria-pressed={showVisual}>
+                <Icon name="eye" /> <span>{showVisual ? 'Skjul' : 'Vis mig'}</span>
+              </button>
+            )}
+            {answering && (
+              <button type="button" className="btn btn-soft tool-btn hint-btn" onClick={nextHint} disabled={hintLevel >= 3} aria-label={`Hjælp, trin ${Math.min(3, hintLevel + 1)} af 3`}>
+                <Icon name="bulb" /> <span>Hjælp</span>
+                <span className="hint-dots" aria-hidden="true">
+                  {[1, 2, 3].map((i) => (
+                    <i key={i} className={i <= hintLevel ? 'on' : ''} />
+                  ))}
+                </span>
+              </button>
+            )}
+            <SpeakButton text={say} big={leo} />
+          </div>
         </div>
         {timerSeconds ? (
           <div className={`timer${timeLeft === 0 ? ' out' : ''}`} aria-label={`Tid tilbage: ${timeLeft} sekunder`}>
@@ -179,6 +196,12 @@ export function TaskPlayer({
           </div>
         ) : null}
       </div>
+
+      {task.stimulus && (
+        <div className="task-stimulus">
+          <Visual spec={task.stimulus} />
+        </div>
+      )}
 
       {task.visual && (showVisual ? (
         <div className={`task-visual support-${task.support} anim-fade`}>
@@ -198,24 +221,6 @@ export function TaskPlayer({
           </button>
           <button type="button" data-testid="e2e-wrong" onClick={() => submit({ correct: false })}>
             e2e forkert
-          </button>
-        </div>
-      )}
-
-      {answering && (
-        <div className="task-tools">
-          {task.visual && task.support === 'abstract' && (
-            <button type="button" className={`btn btn-soft tool-btn${showVisual ? ' on' : ''}`} onClick={() => setShowVisual((v) => !v)} aria-pressed={showVisual}>
-              <Icon name="eye" /> <span>{showVisual ? 'Skjul' : 'Vis mig'}</span>
-            </button>
-          )}
-          <button type="button" className="btn btn-soft tool-btn hint-btn" onClick={nextHint} disabled={hintLevel >= 3} aria-label={`Hjælp, trin ${Math.min(3, hintLevel + 1)} af 3`}>
-            <Icon name="bulb" /> <span>Hjælp</span>
-            <span className="hint-dots" aria-hidden="true">
-              {[1, 2, 3].map((i) => (
-                <i key={i} className={i <= hintLevel ? 'on' : ''} />
-              ))}
-            </span>
           </button>
         </div>
       )}

@@ -8,6 +8,7 @@ export interface ChoiceSpec {
   visual?: Visual
   misconception?: MisconceptionId
   feedback?: string
+  icon?: 'ja' | 'nej'
 }
 
 /**
@@ -26,7 +27,7 @@ export function buildChoices(rng: Rng, correct: ChoiceSpec, distractors: ChoiceS
     if (ds.length >= max - 1) break
   }
   const all: Choice[] = [
-    { id: 'c0', label: correct.label, speak: correct.speak, visual: correct.visual, correct: true },
+    { id: 'c0', label: correct.label, speak: correct.speak, visual: correct.visual, correct: true, ...(correct.icon ? { icon: correct.icon } : {}) },
     ...ds.map((d, i) => ({
       id: `c${i + 1}`,
       label: d.label,
@@ -35,6 +36,7 @@ export function buildChoices(rng: Rng, correct: ChoiceSpec, distractors: ChoiceS
       correct: false,
       misconception: d.misconception,
       feedback: d.feedback,
+      ...(d.icon ? { icon: d.icon } : {}),
     })),
   ]
   return keepOrder ? all : rng.shuffle(all)

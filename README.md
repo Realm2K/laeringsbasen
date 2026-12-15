@@ -48,7 +48,7 @@ Første gang: GitHub → repoets **Settings → Pages → Build and deployment �
 ## Sådan bruger mentoren siden
 
 1. Første opstart: vælg en 4-cifret PIN og opret det første barn (navn, avatar og verden).
-2. Barnet trykker på sit billede på forsiden. Leonoras verden er et eventyrkort med 7 baner og spil-huse; Frederiks er en base med missioner i tre moduler og en arena.
+2. Barnet trykker på sit billede på forsiden. Leonoras verden er et eventyrkort med 7 baner og et telt, der åbner Legepladsen med 7 spil; Frederiks er en base med missioner i tre moduler og en arena.
 3. En runde er 8–10 opgaver (3–6 min.) og slutter med stjerner og "Det lærte du i dag". Forkerte svar giver aldrig "Forkert", men en visuel forklaring og et nyt forsøg. Pæren giver hjælp i tre trin.
 4. **Mentor** (låse-knappen på forsiden): overblik, barnets side (status, niveau, "Dagens fokus", lås op / spring over, misforståelser med råd, besked til forældre), Forklar-tavle, Print og Data.
 5. Tag en sikkerhedskopi under **Data og indstillinger** en gang imellem.

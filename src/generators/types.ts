@@ -34,6 +34,10 @@ export type Visual =
   | { type: 'fractionwall'; rows: number[]; highlight?: { d: number; n: number; tone?: Tone }[]; showDecimals?: boolean }
   | { type: 'groups'; total: number; groups: number; highlight: number }
   | { type: 'row'; items: Visual[]; captions?: string[] }
+  /** Et udsagn med tegn, fx "12 > 7" (tiere blå, enere orange) */
+  | { type: 'statement'; a: number; sign: '<' | '>' | '='; b: number }
+  /** Talsti: fliser i rækkefølge; null = den tomme flise med "?" */
+  | { type: 'track'; items: (number | null)[] }
 
 export interface Choice {
   id: string
@@ -47,6 +51,8 @@ export interface Choice {
   misconception?: MisconceptionId
   /** specifik feedback for netop dette valg */
   feedback?: string
+  /** ikon på knappen (Leonora kan ikke læse "Ja"/"Nej") */
+  icon?: 'ja' | 'nej'
 }
 
 export interface OrderItem {
@@ -137,6 +143,8 @@ export interface Task {
   speak?: string
   /** stimulus-visualisering */
   visual?: Visual
+  /** vises altid stort over visualiseringen (fx udsagnet "12 > 7"); skjules ikke af "Vis mig" */
+  stimulus?: Visual
   support: Support
   response: Response
   /** visuelt bevis ved forkert svar */

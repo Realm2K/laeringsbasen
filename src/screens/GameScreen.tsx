@@ -4,6 +4,7 @@ import { dayKey, starsFor } from '../engine/progression'
 import type { MisconceptionId } from '../core/misconceptions'
 import { Frog } from '../components/art'
 import { Icon } from '../components/Icon'
+import { Confetti } from '../components/Confetti'
 import { SpeechNote } from '../components/SpeakButton'
 import { useWorldTheme } from '../components/WorldTheme'
 import { GAMES_BY_ID } from '../skills'
@@ -27,6 +28,10 @@ const GAME_COMPONENTS: Record<string, React.LazyExoticComponent<(p: GameProps) =
   'hoejest-vinder': lazy(() => import('../games/HoejestVinder')),
   'gaet-mit-tal': lazy(() => import('../games/GaetMitTal')),
   talgaden: lazy(() => import('../games/Talgaden')),
+  ballonerne: lazy(() => import('../games/Ballonerne')),
+  krokodillen: lazy(() => import('../games/Krokodillen')),
+  'froeens-bro': lazy(() => import('../games/FroeensBro')),
+  klodsfabrikken: lazy(() => import('../games/Klodsfabrikken')),
   'ram-tallet': lazy(() => import('../games/RamTallet')),
   butikken: lazy(() => import('../games/Butikken')),
   'decimal-duel': lazy(() => import('../games/DecimalDuel')),
@@ -62,16 +67,17 @@ export function GameScreen() {
   return (
     <div className={`page game-page round-${profile.world}`}>
       <header className="topbar round-top">
-        <Link to={`/b/${profile.id}`} className="btn btn-icon btn-soft" aria-label={leo ? 'Tilbage til kortet' : 'Tilbage til basen'}>
-          <Icon name={leo ? 'map' : 'back'} />
+        <Link to={leo ? `/b/${profile.id}/spil` : `/b/${profile.id}`} className="btn btn-icon btn-soft" aria-label={leo ? 'Tilbage til legepladsen' : 'Tilbage til basen'}>
+          <Icon name="back" />
         </Link>
         <div className="round-title">
-          <span className="muted">{leo ? 'Spil' : 'Arena'}</span>
+          <span className="muted">{leo ? 'Legepladsen' : 'Arena'}</span>
           <strong>{game.title}</strong>
         </div>
       </header>
       <SpeechNote />
       <main className="round-main game-main">
+        {done && done.stars >= 2 && <Confetti />}
         {done ? (
           <div className="end-card card anim-pop">
             {leo ? <Frog size={110} mood="jubel" /> : <Icon name="trophy" size={60} />}
@@ -85,8 +91,8 @@ export function GameScreen() {
             </div>
             {done.text && <p className="end-score">{done.text}</p>}
             <div className="btn-row end-actions">
-              <Link to={`/b/${profile.id}`} className="btn btn-primary btn-lg">
-                <Icon name={leo ? 'map' : 'home'} /> {leo ? 'Til kortet' : 'Til basen'}
+              <Link to={leo ? `/b/${profile.id}/spil` : `/b/${profile.id}`} className="btn btn-primary btn-lg">
+                <Icon name={leo ? 'cards' : 'home'} /> {leo ? 'Flere spil' : 'Til basen'}
               </Link>
               <button
                 type="button"

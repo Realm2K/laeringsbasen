@@ -775,3 +775,118 @@ export const genTegn: Generator = (p) => {
     },
   }
 }
+
+// ───────────────────────── Imellem og "passer det?" ─────────────────────────
+
+export const genMellem: Generator = (p) => {
+  const rng = createRng(p.seed)
+  const max = lineMax(p.skill, p.level)
+  const wide = p.level >= 3
+  const gap = wide ? rng.int(3, 5) : 2
+  const a = rng.int(0, max - gap)
+  const b = a + gap
+  const right = wide ? rng.int(a + 1, b - 1) : a + 1
+  const ds: { label: string; speak: string; misconception: MisconceptionId; feedback: string }[] = []
+  const lo = a - (wide ? rng.int(1, 2) : 1)
+  const hi = b + (wide ? rng.int(1, 2) : 1)
+  ds.push({ label: String(hi), speak: ord(hi), misconception: wide ? 'TALLINJE_RETNING' : 'ET_FOR_MEGET', feedback: `${stort(ord(hi))} bor efter ${ord(b)}. Vi leder efter et tal mellem ${ord(a)} og ${ord(b)}.` })
+  if (lo >= 0) ds.push({ label: String(lo), speak: ord(lo), misconception: wide ? 'TALLINJE_RETNING' : 'ET_FOR_MEGET', feedback: `${stort(ord(lo))} bor før ${ord(a)}. Vi leder efter et tal mellem ${ord(a)} og ${ord(b)}.` })
+  else ds.push({ label: String(b + 2), speak: ord(b + 2), misconception: 'ET_FOR_MEGET', feedback: `${stort(ord(b + 2))} bor efter ${ord(b)}.` })
+  const choices = buildChoices(rng, { label: String(right), speak: ord(right) }, ds, 3)
+  const line: Visual = { type: 'hopline', min: 0, max, marks: [{ value: a, tone: 'a' }, { value: b, tone: 'b' }] }
+  const track = p.level === 1 ? [a - 1, a, null, b, b + 1].filter((v) => v === null || (v >= 0 && v <= max)) : [a, null, b]
+  const ex = a === 4 ? { x: 7, y: 9, m: 8 } : { x: 4, y: 6, m: 5 }
+  return {
+    activity: 'l-mellem',
+    skill: p.skill,
+    level: p.level,
+    seed: p.seed,
+    prompt: `Hvilket tal bor mellem ${a} og ${b}?`,
+    speak: `Hvilket tal bor mellem ${ord(a)} og ${ord(b)}?`,
+    ...(wide ? { visual: line, support: 'abstract' as const } : { stimulus: { type: 'track' as const, items: track }, support: 'picture' as const }),
+    response: { kind: 'choice', choices, columns: 3 },
+    proof: { type: 'hopline', min: 0, max, marks: [{ value: a, tone: 'a' }, { value: right, tone: 'ok', label: String(right) }, { value: b, tone: 'b' }], hop: { from: a, to: right } },
+    explanation: wide ? `Tæl fra ${ord(a)}: ${Array.from({ length: gap - 1 }, (_, i) => ord(a + i + 1)).join(', ')}. De tal bor alle sammen mellem ${ord(a)} og ${ord(b)}.` : `${stort(ord(right))} kommer lige efter ${ord(a)} og lige før ${ord(b)}.`,
+    hints: {
+      nudge: wide ? `Tæl fra ${ord(a)} op til ${ord(b)}. Hvilke tal siger du undervejs?` : `Tæl fra ${ord(a)}. Hvilket tal kommer lige efter?`,
+      visual: { text: 'Se de to tal på tallinjen.', visual: line },
+      worked: {
+        intro: 'Her er et eksempel.',
+        steps: [`${ex.x} og ${ex.y} står på talstien.`, `Vi tæller: ${ex.x}, ${ex.m}, ${ex.y}.`, `${ex.m} bor imellem.`],
+        visual: { type: 'track', items: [ex.x, ex.m, ex.y] },
+      },
+    },
+  }
+}
+
+const SIGN_SAY = { '<': 'er mindre end', '>': 'er større end', '=': 'er lig med' } as const
+
+export const genPasser: Generator = (p) => {
+  const rng = createRng(p.seed)
+  const r = leoRange('l7-tegn', p.level)
+  let a: number
+  let b: number
+  let trap: MisconceptionId = 'STØRST_SYMBOL'
+  if (rng.chance(0.15)) {
+    a = rng.int(r.min, r.max)
+    b = a
+  } else if (p.level >= 3 && rng.chance(0.4)) {
+    const [x, y, m] = comparePair(rng, 'l6-tieren-foerst', 2)
+    a = x
+    b = y
+    if (m) trap = m
+  } else {
+    ;[a, b] = twoDifferent(rng, r.min, r.max, 1)
+  }
+  const right = a < b ? '<' : a > b ? '>' : '='
+  const truthful = rng.chance(0.5)
+  let sign: '<' | '>' | '='
+  if (truthful) sign = right
+  else if (right === '=') sign = rng.pick(['<', '>'] as const)
+  else sign = rng.chance(0.75) ? (right === '<' ? '>' : '<') : '='
+  const big = Math.max(a, b)
+  const whyFalse =
+    sign === '='
+      ? `${stort(ord(a))} og ${ord(b)} er ikke lige store. Så må der ikke stå lighedstegn.`
+      : right === '='
+        ? `${stort(ord(a))} og ${ord(b)} er lige store. Så skal der stå lighedstegn.`
+        : `Den åbne side skal vende mod det største tal, ${ord(big)}. Her vender den forkert.`
+  const choices = [
+    { id: 'c0', label: 'Ja', icon: 'ja' as const, speak: 'Ja, det passer', correct: truthful, ...(truthful ? {} : { misconception: trap, feedback: whyFalse }) },
+    {
+      id: 'c1',
+      label: 'Nej',
+      icon: 'nej' as const,
+      speak: 'Nej, det passer ikke',
+      correct: !truthful,
+      ...(!truthful ? {} : { misconception: trap, feedback: right === '=' ? 'Det passer! Vippen er i balance.' : `Det passer! Den åbne side vender mod ${ord(big)}, som er størst.` }),
+    },
+  ]
+  const support = p.level === 1 ? 'concrete' : p.level === 2 ? 'picture' : 'abstract'
+  const seesaw: Visual = { type: 'seesaw', left: a, right: b, showNumbers: true }
+  return {
+    activity: 'l-passer',
+    skill: p.skill,
+    level: p.level,
+    seed: p.seed,
+    prompt: 'Passer det?',
+    speak: `Passer det? ${stort(ord(a))} ${SIGN_SAY[sign]} ${ord(b)}.`,
+    stimulus: { type: 'statement', a, sign, b },
+    visual: seesaw,
+    support,
+    response: { kind: 'choice', choices, columns: 2 },
+    proof: { type: 'seesaw', left: a, right: b, showNumbers: true, sign: right },
+    explanation: truthful
+      ? `Ja, det passer: ${ord(a)} ${SIGN_SAY[right]} ${ord(b)}.`
+      : `Nej. ${stort(ord(a))} ${SIGN_SAY[right]} ${ord(b)}. Der skal stå ${a} ${right} ${b}.`,
+    hints: {
+      nudge: right === '=' ? 'Er de to tal lige store?' : 'Hvilket tal er størst? Vender den åbne side mod det?',
+      visual: { text: 'Se vippen.', visual: seesaw },
+      worked: {
+        intro: 'Her er et eksempel.',
+        steps: ['Der står 3 > 8.', '8 er størst, men den åbne side vender mod 3.', 'Det passer ikke. Der skal stå 3 < 8.'],
+        visual: { type: 'seesaw', left: 3, right: 8, showNumbers: true, sign: '<' },
+      },
+    },
+  }
+}

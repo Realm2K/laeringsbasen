@@ -10,7 +10,7 @@ import { auditLayout } from '../tests/layout-audit.mjs'
 const [w = '1024', h = '768', out = '/tmp/wk-shots'] = process.argv.slice(2)
 const BASE = process.env.BASE_URL ?? 'http://localhost:4318/'
 fs.mkdirSync(out, { recursive: true })
-const games = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
+const games = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
 const unlocked = games.map((g) => `spil:${g}`)
 const hashPin = (pin) => {
   let x = 5381
@@ -47,9 +47,11 @@ try {
   await check('01-forside')
   await s.go(BASE + '#/b/leo1')
   await check('10-leo-kort')
+  await s.go(BASE + '#/b/leo1/spil')
+  await check('11-legepladsen')
   await s.go(BASE + '#/b/fred1')
   await check('20-fred-base')
-  for (const [who, skill] of [['leo1', 'l1-flest5'], ['leo1', 'l7-tegn'], ['leo1', 'l6-tieren-foerst'], ['fred1', 'd1-tiendedele'], ['fred1', 'br1-bro'], ['fred1', 'd5-tallinje']]) {
+  for (const [who, skill] of [['leo1', 'l1-flest5'], ['leo1', 'l7-tegn'], ['leo1', 'l4-tallinje'], ['leo1', 'l6-tieren-foerst'], ['fred1', 'd1-tiendedele'], ['fred1', 'd2-hundrededele'], ['fred1', 'd6-plusminus'], ['fred1', 'b3-sammenlign'], ['fred1', 'br1-bro'], ['fred1', 'd5-tallinje']]) {
     await s.go(`${BASE}#/b/${who}/runde/${skill}`)
     await sleep(600)
     await s.exec("const b = [...document.querySelectorAll('button')].find((x) => /Nu prøver jeg/.test(x.textContent)); if (b) b.click(); return 1")
@@ -60,7 +62,7 @@ try {
     await check(`31-${skill}-feedback`)
   }
   for (const g of games) {
-    const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden'].includes(g) ? 'leo1' : 'fred1'
+    const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken'].includes(g) ? 'leo1' : 'fred1'
     await s.go(`${BASE}#/b/${who}/spil/${g}`)
     await sleep(500)
     await check(`40-${g}`)

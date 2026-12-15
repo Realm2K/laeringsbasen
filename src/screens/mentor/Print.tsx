@@ -247,6 +247,11 @@ export function PrintSheets() {
             {tasks.map((t, i) => (
               <li key={i} className="sheet-task">
                 <p className="sheet-prompt">{t.prompt}</p>
+                {t.stimulus && (
+                  <div className="sheet-viz">
+                    <Visual spec={t.stimulus} />
+                  </div>
+                )}
                 {t.visual && (
                   <div className="sheet-viz">
                     <Visual spec={t.visual} />

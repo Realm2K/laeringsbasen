@@ -464,3 +464,82 @@ export const genFaelden: Generator = (p) => {
 }
 
 export { formatFraction, add, sub }
+
+// ───────────────────────── Pejlemærket en halv ─────────────────────────
+
+export const genBenchmark: Generator = (p) => {
+  const rng = createRng(p.seed)
+  const d = rng.pick(p.level === 1 ? [4, 5, 6, 8, 10] : [5, 6, 7, 8, 9, 10, 12])
+  const allowHalf = p.level >= 2 && d % 2 === 0 && rng.chance(0.25)
+  let n: number
+  if (allowHalf) n = d / 2
+  else {
+    do n = rng.int(1, d - 1)
+    while (2 * n === d || (p.level >= 3 && Math.abs(2 * n - d) > 2))
+  }
+  const rel = 2 * n < d ? 'mindre' : 2 * n > d ? 'mere' : 'lig'
+  const LABEL = { mindre: 'Mindre end 1/2', lig: 'Lig med 1/2', mere: 'Mere end 1/2' } as const
+  const half = d % 2 === 0 ? `${d / 2}` : `${(d - 1) / 2} og en halv`
+  const why = `Halvdelen af ${d} stykker er ${half} stykker. ${n} er ${rel === 'mindre' ? 'mindre end' : rel === 'mere' ? 'mere end' : 'præcis'} ${half}.`
+  const order: (keyof typeof LABEL)[] = p.level === 1 ? ['mindre', 'mere'] : ['mindre', 'lig', 'mere']
+  const choices = order.map((k, i) => ({
+    id: `c${i}`,
+    label: LABEL[k],
+    correct: k === rel,
+    ...(k === rel ? {} : { misconception: 'HALVDEL_REFERENCE' as MisconceptionId, feedback: why }),
+  }))
+  const v = wall([2, d], [{ d: 2, n: 1, tone: 'b' }, { d, n, tone: 'a' }])
+  return {
+    ...base(p, 'b-benchmark'),
+    prompt: p.level === 1 ? `Er ${fr(n, d)} mere eller mindre end 1/2?` : `Sammenlign ${fr(n, d)} med 1/2`,
+    support: supportFor(p.level, 1, 2),
+    visual: p.level === 1 ? wall([2, d], [{ d, n, tone: 'a' }]) : { type: 'fraction', shape: 'bar', n, d },
+    response: { kind: 'choice', choices, columns: order.length },
+    proof: v,
+    explanation: `${why} Så er ${fr(n, d)} ${rel === 'lig' ? 'lig med' : rel === 'mindre' ? 'mindre end' : 'mere end'} en halv.`,
+    hints: {
+      nudge: `Hvad er halvdelen af ${d}?`,
+      visual: { text: 'Læg brøken op ad en halv på brøkvæggen.', visual: wall([2, d]) },
+      worked: {
+        intro: 'Eksempel',
+        steps: d === 10 ? ['3/8: halvdelen af 8 er 4.', '3 er mindre end 4.', 'Så er 3/8 mindre end en halv.'] : ['6/10: halvdelen af 10 er 5.', '6 er mere end 5.', 'Så er 6/10 mere end en halv.'],
+        visual: d === 10 ? wall([2, 8], [{ d: 2, n: 1, tone: 'b' }, { d: 8, n: 3, tone: 'a' }]) : wall([2, 10], [{ d: 2, n: 1, tone: 'b' }, { d: 10, n: 6, tone: 'a' }]),
+      },
+    },
+  }
+}
+
+// ───────────────────────── Op til en hel ─────────────────────────
+
+export const genOpTilHel: Generator = (p) => {
+  const rng = createRng(p.seed)
+  const d = rng.pick(p.level === 1 ? [3, 4, 5, 6] : [4, 5, 6, 8, 10, 12])
+  const n = rng.int(1, d - 1)
+  const m = d - n
+  const shape = p.level === 1 ? 'bar' : rng.pick(['bar', 'pizza'] as const)
+  const ds: ChoiceSpec[] = [
+    ...(n > 1 ? [{ label: fr(m, n), misconception: 'DEL_DEL' as MisconceptionId, feedback: `Den manglende del skal sammenlignes med det hele – ${d} stykker – ikke med den farvede del.` }] : []),
+    { label: fr(n, d), misconception: 'DEL_DEL', feedback: `${fr(n, d)} er den del, der allerede er farvet. Hvor mange stykker mangler?` },
+    { label: fr(m, 2 * d), misconception: 'TÆLLER_NÆVNER_HVER_FOR_SIG', feedback: `Stykkerne er stadig ${broekTilOrd(2, d).split(' ')[1]}. Nævneren skal ikke ændres.` },
+  ]
+  const choices = buildChoices(rng, { label: fr(m, d), speak: broekTilOrd(m, d) }, ds, p.level === 1 ? 3 : 4)
+  return {
+    ...base(p, 'b-op-til-hel'),
+    prompt: `${fr(n, d)} + ? = 1`,
+    speak: `Hvad mangler op til en hel? ${broekTilOrd(n, d)} plus hvad er en hel?`,
+    support: supportFor(p.level, 1, 2),
+    visual: { type: 'fraction', shape, n, d },
+    response: { kind: 'choice', choices, columns: 2 },
+    proof: { type: 'row', items: [{ type: 'fraction', shape: 'bar', n, d }, { type: 'fraction', shape: 'bar', n: m, d }], captions: [fr(n, d), `${fr(m, d)} mangler`] },
+    explanation: `En hel er ${d}/${d}. Der er ${n} stykker, så der mangler ${d} − ${n} = ${m} stykker: ${fr(m, d)}.`,
+    hints: {
+      nudge: `Hvor mange stykker er en hel, når det er delt i ${d}?`,
+      visual: { text: 'Tæl de hvide stykker.', visual: { type: 'fraction', shape: 'bar', n, d } },
+      worked: {
+        intro: 'Eksempel',
+        steps: ['2/7 + ? = 1', 'En hel er 7/7.', '7 − 2 = 5, så der mangler 5/7.'],
+        visual: { type: 'fraction', shape: 'bar', n: 2, d: 7 },
+      },
+    },
+  }
+}

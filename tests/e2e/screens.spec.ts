@@ -8,7 +8,7 @@ import { FRED, LEO, PIN, playRound, seed, typePin } from './helpers'
 test.skip(!process.env.SCREENS, 'Kun når SCREENS=1')
 
 const ALL_SKILLS = ['l1-flest5', 'l2-flest10', 'l3-trappe', 'l4-tallinje', 'l5-teen', 'l6-tieren-foerst', 'l7-tegn', 'd1-tiendedele', 'd2-hundrededele', 'd3-pladsvaerdi', 'd4-sammenlign', 'd5-tallinje', 'd6-plusminus', 'd7-afrunding', 'b1-lige-dele', 'b2-taeller-naevner', 'b3-sammenlign', 'b4-lige-store', 'b5-tallinje', 'b6-af-antal', 'b7-plus-minus', 'br1-bro']
-const GAMES = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
+const GAMES = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken', 'ram-tallet', 'butikken', 'decimal-duel', 'makkerpar']
 
 function prog(level = 1) {
   const day = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10)
@@ -73,8 +73,10 @@ test('screens', async ({ page }) => {
   await shot(page, '22-fred-feedback', true)
   await page.locator('.hint-btn').waitFor({ state: 'detached' })
 
+  await page.goto(`./#/b/${LEO.id}/spil`)
+  await shot(page, '29-legepladsen', true)
   for (const g of GAMES) {
-    const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden'].includes(g) ? LEO.id : FRED.id
+    const who = ['hoejest-vinder', 'gaet-mit-tal', 'talgaden', 'ballonerne', 'krokodillen', 'froeens-bro', 'klodsfabrikken'].includes(g) ? LEO.id : FRED.id
     await page.goto(`./#/b/${who}/spil/${g}`)
     await shot(page, `30-spil-${g}`, true)
     const cpu = page.locator('.opponent-pick .btn-primary')
@@ -145,4 +147,23 @@ test('slutskærme, eksempel og spil i gang', async ({ page }) => {
   await shot(page, '56-duel-dom', true)
   await page.locator('.duel-judge .btn').first().click()
   await shot(page, '57-duel-afsloering', true)
+})
+
+test('nye opgavetyper', async ({ page }) => {
+  test.setTimeout(120_000)
+  await seed(page, { progress: { leo1: prog(), fred1: prog() } })
+  await page.goto('./')
+  const cases: [string, string, string, number][] = [
+    [LEO.id, 'l4-tallinje', 'l-mellem', 1], [LEO.id, 'l4-tallinje', 'l-mellem', 3], [LEO.id, 'l7-tegn', 'l-passer', 1], [LEO.id, 'l7-tegn', 'l-passer', 3],
+    [FRED.id, 'b3-sammenlign', 'b-benchmark', 1], [FRED.id, 'b7-plus-minus', 'b-op-til-hel', 2], [FRED.id, 'd6-plusminus', 'd-op-til-1', 2], [FRED.id, 'd6-plusminus', 'd-op-til-1', 4],
+  ]
+  for (const [who, skill, act, level] of cases) {
+    // test-krogen E2E_FORCE: tving aktivitet og niveau i runden
+    await page.evaluate(([a, l]) => { localStorage.setItem('laeringsbasen:e2e-act', a); localStorage.setItem('laeringsbasen:e2e-level', l) }, [act, String(level)])
+    await page.goto(`./#/b/${who}/runde/${skill}`)
+    await page.reload()
+    await page.locator('.task').waitFor()
+    await shot(page, `60-${act}-L${level}`)
+  }
+  await page.evaluate(() => { localStorage.removeItem('laeringsbasen:e2e-act'); localStorage.removeItem('laeringsbasen:e2e-level') })
 })

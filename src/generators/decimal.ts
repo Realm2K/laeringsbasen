@@ -1057,3 +1057,64 @@ export const genOversaet: Generator = (p) => {
 }
 
 export { formatKr }
+
+// ───────────────────────── Op til 1 ─────────────────────────
+
+export const genOpTil1: Generator = (p) => {
+  const rng = createRng(p.seed)
+  let pl: 1 | 2
+  let u: number
+  if (p.level === 1) {
+    pl = 1
+    u = rng.int(1, 9)
+  } else if (p.level <= 3) {
+    pl = 2
+    do u = rng.int(11, 89)
+    while (u % 10 === 0)
+  } else {
+    // blandet: 0,4 / 0,07 / 0,65 – nul-fælden og forskellige længder
+    const k = rng.pick(['tiendedel', 'nul', 'hundrededel'] as const)
+    pl = k === 'tiendedel' ? 1 : 2
+    u = k === 'tiendedel' ? rng.int(1, 9) : k === 'nul' ? rng.int(1, 9) : rng.int(11, 89)
+    if (k === 'hundrededel' && u % 10 === 0) u += 5
+  }
+  const x = dec(u, pl)
+  const answer = sub(q(1), x)
+  const cells = toUnits(x, 2)
+  const mis: { value: Q; misconception: MisconceptionId; feedback?: string }[] = []
+  if (pl === 2 && u >= 10) {
+    // ti-makker på hvert ciffer: 0,37 → 0,73
+    const t = Math.floor(u / 10)
+    const e = u % 10
+    const each = dec((10 - t) * 10 + (10 - e), 2)
+    if (!eq(each, answer)) mis.push({ value: each, misconception: 'TO_HELE_TAL', feedback: `Cifrene kan ikke regnes hver for sig. Tjek: ${f(x)} + ${f(each)} = ${f(add(x, each))} – det er mere end 1.` })
+  }
+  if (pl === 2 && u < 10) {
+    // 0,07 → 0,3 (overser nullet) og 0,93
+    const zero = dec(10 - u, 1)
+    if (!eq(zero, answer)) mis.push({ value: zero, misconception: 'NUL_IGNORERES', feedback: `${f(x)} er ${u} hundrededel${u === 1 ? '' : 'e'} – ikke ${u} tiendedele.` })
+  }
+  const place = dec(toUnits(answer, pl), pl + 1)
+  if (!eq(place, answer)) mis.push({ value: place, misconception: 'PLADS_FORKERT', feedback: `Svaret skal være ${pl === 1 ? 'tiendedele' : 'hundrededele'}. Brug kvadratet: en hel er ${pl === 1 ? '10 tiendedele' : '100 hundrededele'}.` })
+  const whole = q(toUnits(answer, pl))
+  if (!eq(whole, answer)) mis.push({ value: whole, misconception: 'ENHED_FORKERT', feedback: `Svaret er en del af 1 – det skal være mindre end 1.` })
+  const viz: Visual = pl === 1 ? { type: 'bar10', filled: u } : { type: 'grid100', filled: cells }
+  const ex = eq(x, dec(25, 2)) ? { a: '0,4', b: '0,6', s: ['0,4 + ? = 1', '1 = 10 tiendedele. 4 er farvet.', '10 − 4 = 6 tiendedele = 0,6.'] } : { a: '0,25', b: '0,75', s: ['0,25 + ? = 1', '1 = 100 hundrededele. 25 er farvet.', '100 − 25 = 75 hundrededele = 0,75.'] }
+  return {
+    ...base(p, 'd-op-til-1'),
+    prompt: `Hvad mangler op til 1?  ${f(x)} + ? = 1`,
+    support: p.level === 1 ? 'concrete' : p.level === 2 ? 'picture' : 'abstract',
+    visual: viz,
+    response: { kind: 'input', answer, misconceptions: mis },
+    proof: { type: 'row', items: [pl === 1 ? { type: 'bar10', filled: u } : { type: 'grid100', filled: cells }, aligned([x, answer], { op: '+', result: q(1), places: pl })] },
+    explanation:
+      pl === 1
+        ? `1 = 10 tiendedele. ${f(x)} er ${u} tiendedele, så der mangler ${10 - u} tiendedele = ${f(answer)}.`
+        : `1 = 100 hundrededele. ${f(x)} er ${cells} hundrededele, så der mangler ${100 - cells} hundrededele = ${f(answer)}.`,
+    hints: {
+      nudge: pl === 1 ? 'Hvor mange tiendedele er en hel? Hvor mange mangler?' : 'Hvor mange hvide felter er der i hundredekvadratet?',
+      visual: { text: pl === 1 ? 'Tæl de tomme felter.' : 'Tæl de hvide felter – brug rækkerne med 10.', visual: { type: 'grid100', filled: cells } },
+      worked: { intro: `Eksempel: ${ex.a} + ${ex.b} = 1`, steps: ex.s },
+    },
+  }
+}

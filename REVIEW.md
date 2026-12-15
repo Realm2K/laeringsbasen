@@ -52,6 +52,21 @@ Udløst af Olivers screenshot, hvor tegningen i "Lad os tjekke det sammen" stak 
 | Kortet på iPad på højkant var lille med stop oven i hinanden | ✅ Eget lodret kort |
 | Spil: "Gæt mit tal" sagde "se den grønne del", men der var ingen grøn del; tom skærm før "Træk kort"; Talgadens sidste hus skulle scrolles frem på iPad | ✅ Grønt interval, kort med bagsiden op, husene passer altid |
 
+## Gennemgang 4 – strømlinet udseende og nye spil
+
+Alle skærme blev gennemgået igen på iPad liggende/stående og laptop i Chrome og Safari-motoren, med barnets øjne: "ved jeg, hvad jeg skal trykke på?", "kan jeg se det hele uden at rulle?".
+
+| Fund | Rettelse |
+|---|---|
+| Hjælp-knapperne stod på en linje for sig og skubbede svarene ned | ✅ Flyttet ind i taleboblen; svarkortene fylder resten af skærmen |
+| Frederiks base var en lang liste uden en tydelig første handling | ✅ "Næste mission"/"Dagens fokus" øverst med status ved siden af |
+| Kortet havde tre spil-huse, der fyldte og overlappede på højkant | ✅ Ét telt → Legepladsen |
+| Spil-navnet "Klodsfabrikken" løb ind i start-knappen | ✅ Navn og knap på hver sin linje, plus bedste stjerner |
+| Klodsfabrikkens "Send pakken" lå under kanten på iPad liggende | ✅ Bestilling til venstre, byggepladen til højre |
+| Krokodillens tallerkener lignede slørede ovaler | ✅ Rigtige tallerkener med kant; "næste" står ved krokodillen |
+| Frederiks taltastatur blev skubbet under kanten af hundredekvadratet | ✅ Tegning og tastatur side om side på liggende skærm |
+| En valgt klods huskedes fra forrige bestilling, så første tryk fravalgte den | ✅ Byggepladen nulstilles for hver bestilling |
+
 ## Kendte, bevidste valg
 
 - Leonoras første baner bruger med vilje "store ting"-fælder (fx 2 store æbler mod 5 små), fordi det er en central misforståelse at øve.

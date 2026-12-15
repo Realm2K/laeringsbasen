@@ -1,3 +1,4 @@
+import { E2E_FORCE } from '../e2e'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { TaskPlayer, type AnswerEvent } from '../activities/TaskPlayer'
@@ -7,6 +8,7 @@ import { ACTIVITIES } from '../generators/registry'
 import type { Task } from '../generators/types'
 import { Frog } from '../components/art'
 import { Icon } from '../components/Icon'
+import { Confetti } from '../components/Confetti'
 import { SpeakButton, SpeechNote } from '../components/SpeakButton'
 import { useWorldTheme } from '../components/WorldTheme'
 import { SKILLS, SKILLS_BY_ID, skillsFor } from '../skills'
@@ -66,10 +68,11 @@ function Round({ profileId, skillId, onAgain }: { profileId: string; skillId: st
     if (finished || index >= plan.length) return null
     const cached = tasks.current.get(index)
     if (cached) return cached
-    const item = plan[index]!
+    const forced = E2E_FORCE.act && ACTIVITIES[E2E_FORCE.act] ? E2E_FORCE.act : null
+    const item = forced ? { ...plan[index]!, skill: skillId, activity: forced } : plan[index]!
     const prog = getData().progress[profileId] ?? emptyProgress()
     const st = prog.skills[item.skill]
-    const level = st?.level ?? 1
+    const level = (forced && E2E_FORCE.level) || (st?.level ?? 1)
     const gen = ACTIVITIES[item.activity]!.generator
     let task: Task
     try {
@@ -215,6 +218,7 @@ function RoundEnd({
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`page round-end round-${world}`}>
+      {stars >= 2 && <Confetti />}
       <main className="container end-main">
         <div className="end-card card anim-pop">
           {leo ? <Frog size={120} mood="jubel" /> : <Icon name="trophy" size={64} />}

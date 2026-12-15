@@ -20,7 +20,7 @@ export function Home() {
         <Link to="/om" className="btn btn-ghost">
           <Icon name="info" /> Om siden
         </Link>
-        <Link to="/mentor" className="btn btn-soft" aria-label="Mentor (kræver PIN)">
+        <Link to="/mentor" className="btn btn-ghost" aria-label="Mentor (kræver PIN)">
           <Icon name="lock" /> Mentor
         </Link>
       </header>
@@ -49,12 +49,19 @@ export function Home() {
                   <Avatar id={p.avatar} size={128} />
                   <span className="pc-name">{p.name}</span>
                   <span className="pc-world">{WORLD_NAMES[p.world].title}</span>
+                  <span className="pc-stat tabular" aria-hidden="true">
+                    {p.world === 'smaa-tal' ? <Icon name="star" size={18} /> : <Icon name="zap" size={18} />}
+                    {data.progress[p.id]?.stars ?? 0} {p.world === 'smaa-tal' ? 'stjerner' : 'XP'}
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
         )}
       </main>
+      <footer className="home-foot">
+        <Icon name="lock" size={14} /> Alt gemmes kun på denne enhed. Ingen konti, ingen reklamer, ingen sporing.
+      </footer>
     </div>
   )
 }

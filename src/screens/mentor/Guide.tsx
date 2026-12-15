@@ -28,7 +28,7 @@ export function Guide() {
       <h2>Print</h2>
       <p>Under <strong>Print</strong> kan du lave et A4-ark med opgaver fra de samme opgavetyper som på skærmen. Facit kommer på en separat side. Tryk “Nyt ark” for nye tal.</p>
       <h2>Spil</h2>
-      <p>Spillene åbner, når barnet er i gang med de baner, de bygger på. I flere af dem kan en voksen være modspiller på samme skærm – fx “Gæt mit tal”, hvor den voksne vælger det hemmelige tal.</p>
+      <p>Spillene åbner, når barnet er i gang med de baner, de bygger på. Leonora finder sine spil i teltet på kortet (“Legepladsen”) – Ballonerne er åben fra start, de andre åbner bane for bane. I flere af spillene kan en voksen være modspiller på samme skærm – fx “Gæt mit tal”, hvor den voksne vælger det hemmelige tal.</p>
       <h2>Data</h2>
       <p>Alt ligger kun på denne enhed. Tag en sikkerhedskopi under <strong>Data og indstillinger</strong> en gang imellem, og læs den ind på en ny enhed, hvis I skifter.</p>
     </div>
