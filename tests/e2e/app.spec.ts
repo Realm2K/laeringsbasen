@@ -186,6 +186,78 @@ test.describe('Leonoras legeplads', () => {
   })
 })
 
+/** En lille, gyldig lydfil (WAV, 0,1 s stilhed) som stand-in for Microsofts mp3. */
+function wav(): Buffer {
+  const n = 2205
+  const b = Buffer.alloc(44 + n * 2)
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12)
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(22050, 24); b.writeUInt32LE(44100, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34)
+  b.write('data', 36); b.writeUInt32LE(n * 2, 40)
+  return b
+}
+
+test.describe('Microsofts stemme', () => {
+  const KEY = 'testnoegle-0123456789abcdef'
+  const TTS = 'https://northeurope.tts.speech.microsoft.com/cognitiveservices/v1'
+
+  test('nøgle i mentor → lyden hentes én gang, gemmes, og navne sendes ikke', async ({ page }) => {
+    const bodies: string[] = []
+    const keys: string[] = []
+    const warnings: string[] = []
+    page.on('console', (m) => (m.type() === 'warning' || m.type() === 'error') && warnings.push(m.text()))
+    await page.route(TTS, async (route) => {
+      const r = route.request()
+      if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } })
+      bodies.push(r.postData() ?? '')
+      keys.push(r.headers()['ocp-apim-subscription-key'] ?? '')
+      await route.fulfill({ status: 200, body: wav(), headers: { 'content-type': 'audio/mpeg', 'access-control-allow-origin': '*' } })
+    })
+    await seed(page)
+    await page.goto('./#/mentor/data')
+    await typePin(page, PIN)
+    await page.getByText('Microsofts stemme (Azure)').click()
+    await page.getByLabel('Nøgle (Key 1)').fill(KEY)
+    await expect(page.getByLabel('Område')).toHaveValue('northeurope')
+    await page.getByRole('button', { name: 'Prøv stemmen' }).click()
+    await expect(page.getByText('Microsoft-stemmen virker')).toBeVisible()
+    expect(bodies).toHaveLength(1)
+    expect(keys[0]).toBe(KEY)
+    expect(bodies[0]).toContain("name='da-DK-ChristelNeural'")
+    expect(bodies[0]).toContain('tre fjerdedele')
+    // anden gang kommer lyden fra enheden
+    await page.getByRole('button', { name: 'Prøv stemmen' }).click()
+    await expect(page.getByText('Microsoft-stemmen virker')).toBeVisible()
+    expect(bodies).toHaveLength(1)
+    await expect(page.getByText(/1 gemt nu/)).toBeVisible()
+    // nøglen kommer ikke med i børnenes data / sikkerhedskopien
+    expect(await page.evaluate(() => localStorage.getItem('laeringsbasen:data') ?? '')).not.toContain(KEY)
+    // forsiden hilser på Leonora – uden at sende hendes navn
+    await page.goto('./')
+    await page.getByRole('button', { name: /Leonora/ }).click()
+    await expect.poll(() => bodies.length).toBeGreaterThan(1)
+    expect(bodies.join('\n')).not.toContain('Leonora')
+    expect(bodies.at(-1)).toContain('Hej!')
+    // lyden blev afspillet med Microsoft-stemmen (ingen tilbagefald til enhedens stemme)
+    await page.waitForTimeout(500)
+    expect(warnings.filter((w) => w.includes('Microsoft-stemmen'))).toEqual([])
+  })
+
+  test('forkert nøgle giver en klar besked', async ({ page }) => {
+    await page.route(TTS, (route) =>
+      route.request().method() === 'OPTIONS'
+        ? route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } })
+        : route.fulfill({ status: 401, body: '', headers: { 'access-control-allow-origin': '*' } }),
+    )
+    await seed(page)
+    await page.goto('./#/mentor/data')
+    await typePin(page, PIN)
+    await page.getByText('Microsofts stemme (Azure)').click()
+    await page.getByLabel('Nøgle (Key 1)').fill(KEY)
+    await page.getByRole('button', { name: 'Prøv stemmen' }).click()
+    await expect(page.getByText('Microsoft afviste nøglen')).toBeVisible()
+  })
+})
+
 test.describe('mentor', () => {
   test('PIN-port, overblik, profiler og forklar-tavle', async ({ page }) => {
     await seed(page)

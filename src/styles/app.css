@@ -517,3 +517,21 @@
   100% { opacity: 0; transform: translate3d(40px, 105vh, 0) rotate(540deg); }
 }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+/* ───────────── Mentor: valg af stemme ───────────── */
+.voice-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-top: var(--s3); }
+.engine-pick { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s3); }
+.engine-pick legend { font-weight: 800; margin-bottom: var(--s2); padding: 0; }
+.engine-card { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s3) var(--s4); border: 2px solid var(--line); border-radius: var(--r-md); background: var(--surface); cursor: pointer; min-height: var(--tap); transition: border-color var(--dur), background var(--dur); }
+.engine-card.on { border-color: var(--primary); background: var(--primary-soft); }
+.engine-card input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex: none; }
+.engine-card > span { display: grid; gap: 2px; }
+.ms-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--s4); border-radius: var(--r-md); background: var(--surface-2); }
+.ms-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: var(--s4); }
+.key-row { display: flex; gap: var(--s2); }
+.key-row .input { flex: 1; min-width: 0; font-family: var(--font-tech, monospace); }
+.ms-guide { margin-bottom: var(--s3); }
+.ms-guide summary { cursor: pointer; font-weight: 700; min-height: var(--tap); display: flex; align-items: center; }
+.ms-guide ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s2); line-height: 1.45; }
+.ms-privacy { display: flex; gap: var(--s2); align-items: flex-start; margin: 0; line-height: 1.45; }
+.ms-privacy svg { flex: none; margin-top: 2px; }

@@ -11,7 +11,7 @@ import { setTimerChallenge } from '../storage/actions'
 import type { Profile, ProfileProgress } from '../storage/schema'
 import { emptyProgress } from '../storage/schema'
 import { useData } from '../storage/store'
-import { speak } from '../speech/speech'
+import { hello, speak } from '../speech/speech'
 import { useMediaQuery } from '../components/hooks'
 
 export function ChildHome() {
@@ -113,7 +113,7 @@ function LeonoraMap({ profile, progress, autoRead }: { profile: Profile; progres
   const intro = 'Vælg en bane på kortet. Frøen Hop venter på dig.'
   useEffect(() => {
     if (!autoRead) return
-    const id = window.setTimeout(() => speak(`Hej ${profile.name}! ${intro}`), 400)
+    const id = window.setTimeout(() => speak(`${hello(profile.name)} ${intro}`), 400)
     return () => window.clearTimeout(id)
   }, [profile.name, autoRead])
   const portrait = useMediaQuery('(max-aspect-ratio: 4/5)')

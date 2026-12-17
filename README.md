@@ -55,6 +55,16 @@ Første gang: GitHub → repoets **Settings → Pages → Build and deployment �
 
 Der er også en guide inde i mentor-tilstanden og en side for forældre ("Om siden").
 
+## Microsofts stemme (valgfri)
+
+Standard er enhedens egen danske stemme. Lyder den dårligt, kan mentoren under **Mentor → Data og indstillinger → Lyd og oplæsning** vælge Microsofts neurale stemme (Christel eller Jeppe):
+
+1. Opret en gratis Azure-konto på portal.azure.com.
+2. Opret en **Speech**-ressource (Azure AI Speech) med prisniveauet **Free F0** (0,5 mio. tegn om måneden) i et europæisk område, fx North Europe.
+3. Kopiér **Nøgle 1** og området fra **Nøgler og slutpunkt**, indsæt dem i indstillingerne, og tryk **Prøv stemmen**. Gør det på hver enhed.
+
+Kun oplæsningsteksten sendes til Microsoft (ingen navne, svar eller resultater). Nøglen ligger kun på enheden og kommer ikke med i sikkerhedskopien. Se DECISIONS.md #41.
+
 ## Arkitektur
 
 ```

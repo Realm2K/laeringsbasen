@@ -6,19 +6,47 @@ export function setSoundEnabled(on: boolean): void {
   enabled = on
 }
 
-function ac(): AudioContext | null {
-  if (!enabled) return null
+/** Fælles lydkontekst (også til Microsoft-stemmen). Uafhængig af om lydeffekterne er slået til. */
+export function audioCtx(): AudioContext | null {
   try {
     if (!ctx) {
       const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!C) return null
       ctx = new C()
     }
-    if (ctx.state === 'suspended') void ctx.resume()
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
     return ctx
   } catch {
     return null
   }
+}
+
+/**
+ * iPad/iPhone: lyd fra Web Audio må først spille efter et tryk. Kaldes ved første tryk på siden.
+ * `audioSession.type = 'playback'` (Safari 16.4+) gør, at stemmen også høres, når iPhonen står på lydløs.
+ */
+export function unlockAudio(): void {
+  const c = audioCtx()
+  if (!c) return
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: string } }
+    if (nav.audioSession) nav.audioSession.type = 'playback'
+  } catch {
+    /* ældre Safari */
+  }
+  try {
+    const b = c.createBuffer(1, 1, 22050)
+    const src = c.createBufferSource()
+    src.buffer = b
+    src.connect(c.destination)
+    src.start(0)
+  } catch {
+    /* ignorer */
+  }
+}
+
+function ac(): AudioContext | null {
+  return enabled ? audioCtx() : null
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', gain = 0.12): void {

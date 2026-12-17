@@ -73,6 +73,15 @@ try {
     await s.go(`${BASE}#/mentor/${sub}`)
     await check(`50-mentor-${sub.replace('/', '-') || 'overblik'}`)
   }
+  // stemmeindstillinger med Microsoft valgt (uden nøgle, så intet hentes)
+  await s.exec(`localStorage.setItem('laeringsbasen:stemme', JSON.stringify({ engine: 'microsoft' })); return 1`)
+  await s.go(`${BASE}#/om`)
+  await s.go(`${BASE}#/mentor/data`)
+  await s.exec('location.reload(); return 1')
+  await sleep(800)
+  await s.exec("document.querySelector('.ms-guide')?.setAttribute('open', ''); document.querySelector('.voice-settings')?.scrollIntoView(); return 1")
+  await check('51-mentor-stemme-microsoft')
+  await s.exec("localStorage.setItem('laeringsbasen:stemme', JSON.stringify({ engine: 'enhed' })); return 1")
 } finally {
   await s.close()
 }

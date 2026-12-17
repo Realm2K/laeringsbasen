@@ -16,9 +16,11 @@ Opdateres efter hver fase. En ny session skal kunne fortsætte herfra.
 
 - [x] Fase 10 – Strømlinet udseende og mere indhold: hjælp i taleboblen og svarkort, der fylder skærmen; ny base for Frederik (næste mission, status, missionskoder); Legepladsen med 4 nye iPad-spil til Leonora (Ballonerne, Krokodillen, Frøens bro, Klodsfabrikken); 5 nye opgavetyper; tastatur ved siden af tegningen; konfetti. Testet i Chrome og Safari-motoren på iPad liggende/stående og laptop.
 
+- [x] Fase 11 – Microsofts stemme: valgfri Azure-stemme (Christel/Jeppe) med mentorens egen nøgle, lyd gemt på enheden, enhedens stemme som reserve; bedre automatisk valg af enhedsstemme; brøker læses som ord.
+
 ## Tal
 - 54 aktivitetstyper + 11 spil (7 hos Leonora, 4 hos Frederik), 22 færdigheder, 35+ misforståelser.
-- Enhedstests: alle færdigheder × aktiviteter × niveauer × 1000 seeds + facit-tjek af de nye opgavetyper (283 tests). E2E: 84 tests på 3 skærmstørrelser inkl. layout-tjek og gennemspilning af de nye spil.
+- Enhedstests: alle færdigheder × aktiviteter × niveauer × 1000 seeds + facit-tjek af de nye opgavetyper (287 tests). E2E: 90 tests på 3 skærmstørrelser inkl. layout-tjek og gennemspilning af de nye spil.
 
 ## Kendte begrænsninger
 - Oplæsning afhænger af enhedens danske stemme (iPad: Indstillinger → Tilgængelighed → Oplæst indhold → Stemmer → Dansk). Uden stemme vises en note til mentoren.

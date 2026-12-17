@@ -1,16 +1,15 @@
 import { useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { PinPad } from '../../components/PinPad'
-import { useSpeechState } from '../../components/SpeakButton'
 import { resetAll, setPin, setSettings } from '../../storage/actions'
 import { exportJson, importJson, useData } from '../../storage/store'
-import { setRate, speak } from '../../speech/speech'
+import { setRate } from '../../speech/speech'
 import { setSoundEnabled } from '../../speech/sound'
+import { VoiceSettings } from './VoiceSettings'
 
 export function DataPage() {
   const settings = useData((d) => d.settings)
   const counts = useData((d) => d)
-  const speech = useSpeechState()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pasted, setPasted] = useState('')
   const [pending, setPending] = useState<string | null>(null)
@@ -78,10 +77,7 @@ export function DataPage() {
             }}
           />
         </div>
-        <button type="button" className="btn btn-soft" onClick={() => speak('Hej! Sådan lyder stemmen. Tooghalvfjerds er større end syvogtyve.')} disabled={speech !== 'ok'}>
-          <Icon name="speaker" /> Prøv stemmen
-        </button>
-        {speech !== 'ok' && <p className="muted small">Der er ingen dansk stemme på denne enhed. Se guiden for, hvordan du tilføjer en.</p>}
+        <VoiceSettings />
       </section>
 
       <section className="card">

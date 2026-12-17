@@ -40,8 +40,9 @@ export function About() {
           <li><strong>Korte runder.</strong> 3–6 minutter, og hver runde slutter med stjerner og “Det lærte du i dag”. Der er ingen “game over”, og børnene sammenlignes aldrig med hinanden.</li>
         </ul>
         <h2>Data og privatliv</h2>
-        <p>Alt gemmes kun i denne browser på denne enhed. Siden sender ingen data nogen steder hen, har ingen reklamer eller sporing og henter intet fra andre sider. Mentoren kan tage en sikkerhedskopi (en fil) og læse den ind igen på en anden enhed.</p>
+        <p>Alt gemmes kun i denne browser på denne enhed. Siden sender ingen data om børnene nogen steder hen, har ingen reklamer eller sporing og henter intet fra andre sider (undtagen Microsofts stemme, hvis mentoren slår den til – se nedenfor). Mentoren kan tage en sikkerhedskopi (en fil) og læse den ind igen på en anden enhed.</p>
         <p>Oplæsningen bruger enhedens indbyggede danske stemme. Findes der ingen dansk stemme, vises en lille besked til den voksne, og alt virker stadig – bare uden lyd.</p>
+        <p>Mentoren kan i stedet slå Microsofts danske stemme til med sin egen Azure-nøgle. Så sendes kun den tekst, der skal læses op (fx “Hvilket tal er størst?”), til Microsoft for at blive lavet til lyd – aldrig børnenes navne, svar eller resultater. Lyden gemmes på enheden, så hver sætning kun hentes én gang.</p>
         <h2>Installér som app</h2>
         <p>På iPad: åbn siden i Safari, tryk på Del-knappen og vælg “Føj til hjemmeskærm”. På computer: brug installér-ikonet i adresselinjen. Siden virker også uden internet, når den først er åbnet én gang.</p>
         <p className="muted small">Figurer, ikoner og tegninger er lavet til siden. Skrifttyper: Nunito, Space Grotesk og Inter (SIL Open Font License).</p>

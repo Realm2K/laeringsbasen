@@ -9,7 +9,7 @@ import './styles/print.css'
 import { App } from './screens/App'
 import { loadData, getData } from './storage/store'
 import { initSpeech, setRate } from './speech/speech'
-import { setSoundEnabled } from './speech/sound'
+import { audioCtx, setSoundEnabled, unlockAudio } from './speech/sound'
 import { registerSW } from './pwa'
 
 loadData()
@@ -18,6 +18,14 @@ const s = getData().settings
 setSoundEnabled(s.sound)
 setRate(s.speechRate / 10)
 registerSW()
+
+// iPad/iPhone: lyd (også Microsoft-stemmen) må først spille efter et tryk
+const unlock = (): void => {
+  unlockAudio()
+  if (audioCtx()?.state !== 'running') return // prøv igen ved næste tryk
+  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.removeEventListener(ev, unlock, true)
+}
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, true)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

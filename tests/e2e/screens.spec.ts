@@ -167,3 +167,13 @@ test('nye opgavetyper', async ({ page }) => {
   }
   await page.evaluate(() => { localStorage.removeItem('laeringsbasen:e2e-act'); localStorage.removeItem('laeringsbasen:e2e-level') })
 })
+
+test('stemmeindstillinger', async ({ page }) => {
+  await seed(page)
+  await page.addInitScript(() => sessionStorage.setItem('laeringsbasen:mentor-open', '1'))
+  await page.goto('./#/mentor/data')
+  await page.getByText('Microsofts stemme (Azure)').click()
+  await page.locator('.ms-guide summary').click()
+  await page.locator('.voice-settings').scrollIntoViewIfNeeded()
+  await shot(page, '49-stemme-microsoft', true)
+})

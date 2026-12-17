@@ -8,6 +8,7 @@ export function Guide() {
       <ol>
         <li>Opret en profil for hvert barn under <strong>Profiler</strong>. Vælg “Hvem er størst?” til de mindste og “Brøk- og decimalbasen” til de større.</li>
         <li>Tjek lyden: Den lille skal kunne høre oplæsningen. På iPad skal lydknappen være slået til, og den første lyd starter først efter et tryk.</li>
+        <li>Lyder stemmen dårligt? Under Data og indstillinger → Lyd og oplæsning kan du vælge Microsofts naturlige danske stemme. Den kræver en gratis nøgle fra Microsoft Azure – vejledningen står samme sted.</li>
         <li>Lad barnet selv trykke på sit eget billede på forsiden.</li>
       </ol>
       <h2>Under en runde</h2>

@@ -3,7 +3,7 @@ import { Avatar } from '../components/art'
 import { Icon } from '../components/Icon'
 import { WORLD_NAMES } from '../components/ProfileForm'
 import { useWorldTheme } from '../components/WorldTheme'
-import { initSpeech, speak } from '../speech/speech'
+import { hello, initSpeech, speak } from '../speech/speech'
 import { useData } from '../storage/store'
 import { Logo } from '../components/Logo'
 
@@ -42,7 +42,7 @@ export function Home() {
                   className={`profile-card w-${p.world}`}
                   onClick={() => {
                     initSpeech()
-                    if (p.world === 'smaa-tal') speak(`Hej ${p.name}!`)
+                    if (p.world === 'smaa-tal') speak(hello(p.name))
                     nav(`/b/${p.id}`)
                   }}
                 >
